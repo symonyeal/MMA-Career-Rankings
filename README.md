@@ -415,7 +415,7 @@ cargo run --release -- data/snapshots/2026-10-24
 - It writes the fitted ratings and boards into the snapshot, `RANKINGS.md`, this README's tables and
   narrative figures, and `site/data.js`, plus a local top-100 audit in `data/model_tuning/` that is not
   committed.
-- CI runs it on a fresh clone and fails if a committed text or Parquet output changes.
+- `python gate.py` runs it and fails if a committed text or Parquet output changes.
 - Each rebuild records source, input and output hashes in the snapshot's `release_manifest.json`. It
   computes a separate generation before updating the checkout; recovery and reader guarantees are in
   [the decision register](docs/DECISIONS.md#valid-inputs-and-accepted-releases-2026-11-06).
@@ -431,7 +431,7 @@ python refresh.py --snapshot-date <YYYY-MM-DD>
 ```
 
 Site browser checks (search positions, roster filters, fighter comparisons, analysis charts, phone layouts
-and dark mode; also run in CI):
+and dark mode; not run by `python gate.py`):
 
 ```text
 npm ci
