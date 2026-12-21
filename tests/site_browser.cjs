@@ -27,6 +27,35 @@ async function open(viewport = { width: 1440, height: 1000 }) {
   return page;
 }
 
+test('changes use published roster ranks and disappear for class positions', async () => {
+  const page = await open();
+  try {
+    for (const g of ['M', 'F']) {
+      await page.click(`#c-gender [data-v="${g}"]`);
+      const leader = await page.evaluate(g => {
+        const f = window.DATA.F;
+        return f.name.find((_, i) => f.g[i] === g && f.at[i] === 1);
+      }, g);
+      assert.equal(await page.locator('#facts b').first().innerText(), leader);
+      for (const [view, key] of Object.entries({ all_time: 'at', prime: 'pr', current: 'cr' })) {
+        await page.click(`#c-view [data-v="${view}"]`);
+        const rows = await page.locator('#board tbody tr').evaluateAll((rs, [g, key]) =>
+          rs.map(r => [Number(r.cells[0].innerText), r.cells[2].innerText,
+            window.DATA.previous[key][g][r.cells[1].innerText]]), [g, key]);
+        assert.ok(rows.length);
+        for (const [rank, change, prior] of rows) {
+          const delta = prior - rank;
+          assert.equal(change, prior == null ? 'New' : delta ? (delta > 0 ? '↑' : '↓') + Math.abs(delta) : '—');
+        }
+      }
+    }
+    await page.selectOption('#c-class', { index: 1 });
+    await page.click('#c-view [data-v="all_time"]');
+    assert.ok(await page.locator('#board tbody tr').count());
+    assert.equal(await page.locator('#board .movement').count(), 0);
+  } finally { await page.close(); }
+});
+
 test('phone layout keeps content within the viewport', async () => {
   const page = await open({ width: 390, height: 844 });
   try {
@@ -136,8 +165,9 @@ test('all analysis sections render, filters and comparisons remain usable', asyn
     assert.match(await page.locator('#sel-chips').textContent(), /Anderson Silva/);
     assert.deepEqual(errors, []);
     assert.equal(await page.locator('#fail').isVisible(), false);
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+    await page.waitForSelector('nav a[href="#rankings"][aria-current]');
     if (process.env.SITE_SCREENSHOTS) {
-      await page.evaluate(() => scrollTo(0, 0));
       await page.screenshot({ path: path.join(process.env.SITE_SCREENSHOTS, 'after-desktop.png') });
       await page.setViewportSize({ width: 390, height: 844 });
       await page.waitForTimeout(500);

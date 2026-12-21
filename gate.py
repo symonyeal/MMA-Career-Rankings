@@ -10,9 +10,9 @@ STEPS = [
     ["cargo", TC, "fmt", "--check"],
     ["cargo", TC, "clippy", "--release", "--all-targets", "--", "-D", "warnings"],
     ["cargo", TC, "test", "--release"],
-    ["cargo", TC, "run", "--release", "--", "data/snapshots/2026-10-24"],
+    ["cargo", TC, "run", "--release", "--", "data/snapshots/2026-12-21"],
     ["git", "diff", "--exit-code", "--", *RELEASE_OUTPUTS],
-    [PY, "-m", "pytest", "-q"],
+    [PY, "-m", "pytest", "-q", "--basetemp=.test_tmp/gate"],
     [PY, "-m", "ruff", "check", "."],
     [PY, "-m", "pip", "check"],
 ]

@@ -84,8 +84,9 @@ def frames():
     yield pd.DataFrame({"event_date": ["2020-01-02", "bad", None], "fighter_a": ["a", None, "é"],
                         "fighter_b": ["b", "c", "e"]}, index=[7, 7, 3])
     yield pd.DataFrame({"event_date": [pd.NaT, pd.NaT], "fighter_a": ["a", "b"], "fighter_b": ["c", None]})
-    yield pd.DataFrame({"event_date": pd.to_datetime(["0900-01-02", "2262-01-01"]), "fighter_a": ["a", "b"],
-                        "fighter_b": ["c", "d"]})
+    # Year 900 is outside pandas 2's default nanosecond range.
+    early = pd.Series(["0900-01-02", "2262-01-01"], dtype="datetime64[us]")
+    yield pd.DataFrame({"event_date": early, "fighter_a": ["a", "b"], "fighter_b": ["c", "d"]})
     yield pd.DataFrame({"event_date": pd.to_datetime(["2020-01-02 23:00", None]).tz_localize("UTC"),
                         "fighter_a": ["a", "b"], "fighter_b": ["c", "d"]})
     yield pd.DataFrame({"event_date": pd.Series([], dtype="datetime64[us]"), "fighter_a": pd.Series([], dtype=str),

@@ -1449,3 +1449,17 @@ Implemented all 12 ideas in `_archive/20260901-lean-pass/analysis/CHART_PLAN.md`
 - Movers vs 2026-10-14 by mu_canonical:
   - Up: Steven Koslow +341.4; Kody Steele +204.8; Nick Galanti +84.0; Colby Thicknesse +54.7; Abdul Rakhman Yakhyaev +49.7; Lone'er Kavanagh +48.5; Chelsea Chandler +42.8; Jasmine Jasudavicius +39.2; SuYoung You +39.0; Marc-Andre Barriault +37.5
   - Down: Asaf Chopurov -165.2; Louis Jourdain -135.5; Cody Chovancek -124.4; Losene Keita -76.3; Noah Gugnon -74.8; Julien Leblanc -62.8; Chad Anheliger -55.1; Jhonata Diniz -51.5; Erin Blanchfield -48.4; Melissa Croden -45.9
+
+## 2026-12-21 - Refresh run
+- Canonical snapshot rebuilt from Greco CSVs: events=770, fights=8696, rounds=41564, excluded=352.
+- Staged 83,130 rows across pre_unified,majors,fightmatrix. The published model rated 81,720 bouts.
+- UFC results include 77 new bouts across six cards through December 12. Other sources retain October inputs.
+- Ratings and dominance produced: fighters_rated=34160, fighter_event_rows=163440, events_processed=28857.
+- Career coverage: 1,830/1,850 eligible fighters (98.9%) have whole-career rows merged; median recorded pre-UFC bouts 11 merged vs 0 unmerged. Run build_sherdog_careers.py if the share is low.
+- Streams: canonical binary Glicko-2 comparison + method-aware WHR smoother; binary WHR remains a research comparison.
+- Public scores: Public Legacy Score (the core board) and fixed 10-year Prime. Career Skill Mass is the skill diagnostic underneath the board; FightMatrix and the public anchor lists are sanity checks for top-100 outliers, never tuning targets.
+- Audit layers (integrity, dominance, odds, opponent context) do not enter the rating likelihood.
+- Top 10 by Public Legacy Score: Jon Jones 1822.8; Georges St-Pierre 1565.5; Islam Makhachev 1546.7; Alexander Volkanovski 1403.9; Anderson Silva 1386.4; Jose Aldo 1361.2; Daniel Cormier 1351.3; Demetrious Johnson 1350.4; Stipe Miocic 1222.7; Dominick Cruz 1208.4
+- Movers vs 2026-10-24 by mu_canonical:
+  - Up: Tahir Abdullayev +354.1; Ollie Schmid +324.5; Jose Souza +223.8; Dom Mar Fan +220.4; Dakota Hope +213.2; Lucas Fernando +154.3; Cody Haddon +137.9; Rodrigo Sezinando +132.1; Juan Diaz +118.3; Murtazali Magomedov +103.0
+  - Down: Keiichiro Nakamura -228.5; Carlos Calderon -177.5; Aleksandre Topuria -153.0; Theodor Berggren -123.4; Shanelle Dyer -110.3; Islam Dulatov -108.9; Jonny Parsons -107.1; Nilson Rojas -101.9; Nick Klein -101.9; Mantas Kondratavicius -101.3

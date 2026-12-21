@@ -228,7 +228,15 @@ pub fn data(x: &Inputs) -> Result<String, Error> {
         ("age", age),
         ("layoff", layoff),
     ]);
-    Ok(format!("window.DATA = {};\n", data.dump()))
+    let mut js = format!("window.DATA = {};\n", data.dump());
+    let previous = x.snapshot.join("previous.json");
+    if previous.exists() {
+        let bytes = std::fs::read(&previous).map_err(|e| Error::at(previous.display(), e))?;
+        let ranks: serde_json::Value =
+            serde_json::from_slice(&bytes).map_err(|e| Error::at(previous.display(), e))?;
+        js.push_str(&format!("window.DATA.previous = {ranks};\n"));
+    }
+    Ok(js)
 }
 
 /// Descending with NaN last (pandas `sort_values(ascending=False)`), ties in input order under a stable sort.

@@ -1,0 +1,13 @@
+{
+  "repository": "https://github.com/Greco1899/scrape_ufc_stats",
+  "commit": "32a944381ee622963a979cc40fa6a9c12d401f4e",
+  "files": {
+    "ufc_event_details.csv": "9ac8c4f6e855b8dc3133c4d3cfa9eabbae0c65f6b777a98b593ccd5d52405b2e",
+    "ufc_fight_details.csv": "f804ee13e59735198fae0ed961e23f9fb31acc139080bdf57f57422a859ddd2c",
+    "ufc_fight_results.csv": "a7742e5653288ad9b55037ff609a3a5e69a87e62d079435e78ae3763201343c9",
+    "ufc_fight_stats.csv": "bfd6e6ab034cf9fc5f7080a12f5bcd5fd6080f9e464951abdf81979c08e3eb21",
+    "ufc_fighter_details.csv": "49e963f27b502deccb5c6980ac44d1e9a800d9b2052e3b6b9562ab448dc37168",
+    "ufc_fighter_tott.csv": "685d9f96caa52f152b109b7c1c50fc556799fe0e489baf1c3413d205ae356d8d"
+  },
+  "coverage": "UFC through 2026-12-12. Sherdog, Fight Matrix, DataLab and odds retain the October inputs."
+}

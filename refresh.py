@@ -104,6 +104,21 @@ def previous_snapshot_dir(project_root: Path, snapshot_date: str) -> Path | None
     return max(candidates, key=lambda p: p.name) if candidates else None
 
 
+def stage_previous_ranks(snapshot: Path, previous: Path | None) -> None:
+    """Freeze the last published positions so a rebuild needs only this snapshot."""
+    if previous is None:
+        return
+    ranks = {"snapshot": previous.name}
+    for key, board in (("at", "completeness_gated"), ("pr", "prime_elite"), ("cr", "current")):
+        ranks[key] = {}
+        for gender, suffix in (("M", ""), ("F", "_women")):
+            table = pd.read_parquet(previous / f"{board}_board{suffix}.parquet",
+                                    columns=["fighter", "status", "rank"])
+            ranked = table.loc[table.status == "ranked"].set_index("fighter", verify_integrity=True)
+            ranks[key][gender] = ranked["rank"].astype(int).to_dict()
+    (snapshot / "previous.json").write_text(json.dumps(ranks, sort_keys=True) + "\n", encoding="utf-8")
+
+
 def mover_lines(current_path: Path, previous_path: Path | None, limit: int = 10) -> list[str]:
     if previous_path is None:
         return ["- Movers: no previous ratings snapshot found for comparison."]
@@ -145,15 +160,15 @@ def append_changelog(project_root: Path, snapshot_date: str, counts: dict[str, i
     # rating-period floor. A combined men-and-women list is the ranking this
     # project refuses to publish, because no result connects the two groups.
     top_line = _headline_top_line(snapshot_dir)
+    combined = json.loads((snapshot_dir / "combined_fights_summary.json").read_text(encoding="utf-8"))
     lines = [
         "",
         f"## {snapshot_date} - Refresh run",
         (f"- Canonical snapshot rebuilt from Greco CSVs: events={counts['events_kept']}, "
          f"fights={counts['fights_kept']}, rounds={counts['rounds_kept']}, "
          f"excluded={counts['excluded_bouts']}."),
-        (f"- Combined model fight table written for scope {ratings_summary.get('scope', 'unknown')}: "
-         f"rows={ratings_summary.get('combined_fights', {}).get('rows', 'unknown')}, "
-         f"model_bouts={ratings_summary.get('combined_fights', {}).get('model_bouts', 'unknown')}."),
+        (f"- Staged {combined['rows']:,} rows across {combined['scope']}. "
+         f"The published model rated {ratings_summary['rated_bouts']:,} bouts."),
         (f"- Ratings and dominance produced: fighters_rated={ratings_summary['current_fighters']}, "
          f"fighter_event_rows={ratings_summary['history_rows']}, "
          f"events_processed={ratings_summary['events_processed']}."),
@@ -180,7 +195,7 @@ def append_changelog(project_root: Path, snapshot_date: str, counts: dict[str, i
         content = section.sub(block, content)
     else:
         content = content.rstrip() + "\n\n" + block
-    changelog.write_text(content, encoding="utf-8")
+    changelog.write_text(content, encoding="utf-8", newline="\n")
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -244,6 +259,7 @@ def main() -> None:
 
     copy_raw_inputs(greco_dir, raw_dir)
     counts, _ = build_snapshot(greco_dir, snapshot_dir)
+    stage_previous_ranks(snapshot_dir, previous_dir)
     if args.include_external:
         if DEFAULT_DATALAB_DIR.exists():
             build_datalab_snapshot(DEFAULT_DATALAB_DIR, snapshot_dir)

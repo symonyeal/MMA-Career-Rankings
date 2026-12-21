@@ -1,0 +1,12 @@
+{
+  "rated_bouts": 81720,
+  "birth_dates": 6206,
+  "history_rows": 163440,
+  "whr_final_shift_below": "1e-8",
+  "current_fighters": 34160,
+  "events_processed": 28857,
+  "career_coverage": {
+    "eligible": 1850,
+    "whole_career_merged": 1830
+  }
+}

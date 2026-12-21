@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MMA Career Rankings</title>
-<meta name="description" content="MMA career rankings (All-time, Prime, Current) built from every recorded professional fight, and the evidence behind them, interactive.">
-<link rel="stylesheet" href="style.css?v=1154b7c14e">
+<meta name="description" content="Compare MMA fighters by career, prime and current form. See rank changes since the previous release and explore the fights behind the scores.">
+<link rel="stylesheet" href="style.css?v=b3c23a54d8">
 <script>
 addEventListener("error", (e) => {
   const m = e.message || "could not load " + (e.target.src || e.target.href);
@@ -13,8 +13,8 @@ addEventListener("error", (e) => {
   document.readyState === "loading" ? addEventListener("DOMContentLoaded", show) : show();
 }, true);
 </script>
-<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.1.1/plotly.min.js"></script>
-<script src="data.js?v=e473ae709b"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.1.1/plotly.min.js"></script>
+<script defer src="data.js?v=77d8f11778"></script>
 </head>
 <body>
 <a class="skip-link" href="#rankings">Skip to rankings</a>
@@ -45,12 +45,10 @@ addEventListener("error", (e) => {
   <section class="hero">
     <div class="hero-topline"><span id="release-label" class="release-label"></span></div>
     <h1>MMA Career Rankings</h1>
-    <p class="lede">Rank fighters by career (<b>All-time</b>), best ten years (<b>Prime</b>), or recent form (<b>Current</b>).
-      One model rates every recorded professional MMA fight, from every promotion. All-time and Prime
-      rank careers from the UFC and the other major promotions, so a fighter can rank without a UFC fight.
-      Current and weight-class boards use UFC bouts.</p>
-    <div class="reading-guide" aria-labelledby="reading-title">
-      <h2 id="reading-title">How to read the scores</h2>
+    <p class="lede">Compare full careers, the best ten years of each career, or recent UFC form.</p>
+    <details class="reading-guide">
+      <summary>How to read the scores</summary>
+      <p>All-time and Prime include fighters from other promotions. Current and weight-class boards use UFC bouts.</p>
       <div class="reading-columns">
         <div>
           <h3>How All-time is calculated</h3>
@@ -73,17 +71,11 @@ addEventListener("error", (e) => {
             a retired fighter's score can fall as the comparison pool improves or the model revises past ratings.</p>
         </div>
       </div>
-    </div>
-    <a class="hero-link" href="#rankings">View rankings <span aria-hidden="true">↘</span></a>
-    <div class="facts" id="facts" aria-label="Published board leaders"></div>
+    </details>
   </section>
 
   <section id="rankings">
     <h2>Rankings</h2>
-    <p class="note">The published boards. A weight class keeps each board's order and shows only the fighters whose
-      UFC career was mostly fought in that class; a fighter who moved divisions stays in the class of most of their
-      fights. A blank Prime rank means the fighter did not qualify. Click a name to add it to
-      <a href="#fighters">Fighters</a>.</p>
     <div class="row">
       <div class="seg" id="c-view">
         <button data-v="all_time" class="on">All-time</button><button data-v="prime">Prime</button><button data-v="current">Current</button>
@@ -91,8 +83,11 @@ addEventListener("error", (e) => {
       <label class="class-field">Weight class <select id="c-class" aria-controls="board"></select></label>
       <label class="search-field"><span>Find a fighter</span><input id="c-search" type="search" placeholder="Search this board…" aria-controls="board"></label>
     </div>
-    <div id="board" class="table-wrap" role="region" aria-label="Rankings, scroll for more columns" tabindex="0"></div>
     <p class="note" id="board-s" role="status"></p>
+    <div id="board" class="table-wrap" role="region" aria-label="Rankings, scroll for more columns" tabindex="0"></div>
+    <p class="note">Choose a fighter to compare careers. Weight classes follow each fighter’s most frequent UFC division.
+      A blank Prime rank means the fighter did not qualify.</p>
+    <div class="facts" id="facts" aria-label="Published board leaders"></div>
   </section>
 
   <section id="anatomy">
@@ -256,6 +251,6 @@ addEventListener("error", (e) => {
   </footer>
 </main>
 <datalist id="names"></datalist>
-<script src="app.js?v=2afeb6006c"></script>
+<script defer src="app.js?v=b14d619246"></script>
 </body>
 </html>

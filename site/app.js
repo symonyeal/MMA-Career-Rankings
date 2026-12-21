@@ -101,11 +101,12 @@ function units(g, div) {
     ? range(NF).filter((i) => F.g[i] === g && F.at[i] != null).map((i) => ({ f: i, d: "All", rank: F.at[i], t: F.T[i], k: F.S[i], r: F.R[i] }))
     : C.filter((u) => F.g[u.f] === g && u.d === div);
 }
-// A board in one class keeps the board's order, restricted to careers fought mostly in that class (career_division).
+// Published order never changes during a visit. Filter it without sorting on every keystroke.
+const ordered = Object.fromEntries(Object.entries(VIEWS).map(([view, { rank }]) => [
+  view, range(NF).filter(i => F[rank][i] != null).sort((a, b) => F[rank][a] - F[rank][b]),
+]));
 function boardRows(view = S.view, useDiv = true, g = S.g, div = S.div, min = S.min) {
-  const r = VIEWS[view].rank;
-  return range(NF).filter((i) => F.g[i] === g && F.n[i] >= min && F[r][i] != null && (!useDiv || div === "All" || F.div[i] === div))
-    .sort((a, b) => F[r][a] - F[r][b]);
+  return ordered[view].filter(i => F.g[i] === g && F.n[i] >= min && (!useDiv || div === "All" || F.div[i] === div));
 }
 
 const SECTIONS = Object.create(null), dirty = new Set(), visible = new Set();
@@ -164,22 +165,31 @@ function calRows(seg) {
 }
 const overconfident = (R) => sum(R.filter((r) => r.p > 0.5).map((r) => r.n * (r.p - r.y))) > 0;  // favourites win less than forecast
 
-// ---- hero facts (published boards, men) ---------------------------------------------------------------------
+// Published leaders follow the selected roster, independent of table filters.
 function facts() {
-  const one = (v) => esc(F.name[boardRows(v, false, "M", "All", M.min_periods)[0]]);
+  const one = (v) => esc(F.name[boardRows(v, false, S.g, "All", M.min_periods)[0]]);
   $("facts").innerHTML = [[one("all_time"), "#1 All-time"], [one("prime"), "#1 Prime"], [one("current"), "#1 Current"],
     [fmt(M.rated_bouts), `rated bouts through ${M.through}`]].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join("");
 }
 
 // ---- 1. rankings --------------------------------------------------------------------------------------------
 SECTIONS.rankings = () => { $("board-s").textContent = boardTable(); };
+function movement(i) {
+  const key = VIEWS[S.view].rank;
+  const prior = D.previous[key][S.g][F.name[i]];
+  if (prior == null) return '<td class="num movement ok">New</td>';
+  const delta = prior - F[key][i];
+  const label = delta > 0 ? "Up" : delta < 0 ? "Down" : "Unchanged";
+  const text = delta ? (delta > 0 ? "↑" : "↓") + Math.abs(delta) : "—";
+  return `<td class="num movement ${delta > 0 ? "ok" : delta < 0 ? "down" : "dim"}" aria-label="${label} from rank ${prior}" title="Previously #${prior}">${text}</td>`;
+}
 function boardTable() {
   const all = boardRows(), rows = all.filter((i) => !S.q || F.name[i].toLowerCase().includes(S.q)).slice(0, S.top);
   const V = VIEWS[S.view], vmax = Math.max(...rows.map((i) => F[V.val][i]));
   const bar = (v, d) => `<td class="num bar"><i style="width:${(100 * v / (vmax || 1)).toFixed(1)}%"></i><span>${fmt(v, d)}</span></td>`;
   const now = (i) => F.cdiv[i] && F.cdiv[i] !== F.div[i] ? ` <span class="dim">→ now ${esc(short(F.cdiv[i]))}</span>` : "";
   const name = (i) => `<td class="name"><button class="namebtn" data-f="${esc(F.name[i])}">${esc(F.name[i])}</button></td>`;
-  const cls = S.div !== "All", pos = new Map(all.map((i, k) => [i, k + 1]));
+  const cls = S.div !== "All", pos = cls && new Map(all.map((i, k) => [i, k + 1]));
   const cols = {
     all_time: [["#", (i) => `<td>${chip(cls ? pos.get(i) : F.at[i])}</td>`], ["Fighter", name], ["Division", (i) => `<td>${esc(F.div[i])}${now(i)}</td>`],
       ["Score", (i) => bar(F.score[i], 1)], ["Prime", (i) => `<td class="num">${fmt(F.plevel[i])}</td>`],
@@ -196,11 +206,14 @@ function boardTable() {
       ["Last bout", (i) => `<td class="dim">${F.last[i] ?? ""}</td>`], ["Current #", (i) => `<td class="num dim">${F.cr[i] ?? ""}</td>`],
       ["All-time rank", (i) => `<td class="num dim">${F.at[i] ?? ""}</td>`]],
   }[S.view].filter(([h]) => cls || !/^(All-time|Prime|Current) #$/.test(h));
+  const compare = !cls && D.previous;
+  if (compare) cols.splice(2, 0, ["Change", movement]);
   $("board").innerHTML = rows.length
     ? `<table><thead><tr>${cols.map(([h]) => `<th class="${/^(#|Fighter|Division|Best|Last)/.test(h) ? "" : "num"}">${h}</th>`).join("")}</tr></thead><tbody>` +
       rows.map((i) => `<tr>${cols.map(([, c]) => c(i)).join("")}</tr>`).join("") + "</tbody></table>"
     : `<p class="note" style="padding:10px 14px">No ranked fighters match the current filters.</p>`;
-  return `Showing ${rows.length} of ${all.length}${cls ? ` whose UFC career was mostly at ${S.div}` : ""}.`;
+  const note = compare ? ` Change since ${D.previous.snapshot}. New = previously unranked.` : "";
+  return `Showing ${rows.length} of ${all.length}${cls ? ` whose UFC career was mostly at ${S.div}` : ""}.` + note;
 }
 $("board").addEventListener("click", (e) => {
   const b = e.target.closest(".namebtn");
@@ -660,7 +673,7 @@ const phoneLayout = matchMedia('(max-width: 720px)');
 const filterPanel = document.querySelector('.filter-panel');
 filterPanel.open = !phoneLayout.matches;
 phoneLayout.addEventListener('change', e => { filterPanel.open = !e.matches; });
-seg("c-gender", "g", () => { divisionOptions(); mark(); });
+seg("c-gender", "g", () => { facts(); divisionOptions(); mark(); });
 ["c-div", "c-class"].forEach((id) => $(id).addEventListener("change", (e) => {
   S.div = $("c-div").value = $("c-class").value = e.target.value;
   mark();
@@ -670,22 +683,23 @@ slider("c-min", "o-min", "min", () => mark());
 slider("st-min", "o-st-min", "stMin", () => mark("streaks"));
 slider("dm-min", "o-dm-min", "dmMin", () => mark("dominance"));
 $("w-a").value = S.a; $("w-s").value = S.s; $("o-a").textContent = fmt(S.a, 3); $("o-s").textContent = fmt(S.s, 3);
-$("release-label").textContent = `Published ${M.snapshot}`;
+$("release-label").textContent = `Published ${M.snapshot} · UFC results through ${M.through} · Other sources unchanged since October 2026`;
 $("foot").textContent = `${SNAP}. The rankings are the published boards; see README.md and RANKINGS.md.`;
 $("names").innerHTML = F.name.map((f) => `<option value="${esc(f)}">`).join("");
 divisionOptions();
 facts();
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { theme(); mark(); });
-// Keep navigation in step with the section being read.
+// The introduction belongs to Rankings. Include it when jumping back to the top.
 const navObserver = new IntersectionObserver((entries) => {
   const current = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
   if (!current) return;
+  const section = current.target.id || "rankings";
   document.querySelectorAll('nav a').forEach(a => {
-    if (a.hash === '#' + current.target.id) a.setAttribute('aria-current', 'location');
+    if (a.hash === '#' + section) a.setAttribute('aria-current', 'location');
     else a.removeAttribute('aria-current');
   });
 }, { rootMargin: '-15% 0px -65% 0px' });
-document.querySelectorAll('main section[id]').forEach(section => navObserver.observe(section));
+document.querySelectorAll('main section[id], .hero').forEach(section => navObserver.observe(section));
 const headerSize = new ResizeObserver(([entry]) => {
   document.documentElement.style.setProperty('--header-height', `${entry.target.getBoundingClientRect().height}px`);
 });

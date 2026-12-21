@@ -1,8 +1,8 @@
 /* Shared page and chart palette. */
 :root {
-  --bg: #fffefa; --surface: #f5f2ec; --surface-2: #eae6de; --hover: #f0ece4;
-  --text: #242321; --text-2: #494641; --muted: #706b63;
-  --border: #e6e1d8; --border-strong: #cec6b9; --context: #bcb6aa;
+  --bg: #fff; --surface: #f4f6f8; --surface-2: #e9edf1; --hover: #edf2f6;
+  --text: #19202a; --text-2: #384553; --muted: #526171;
+  --border: #dce2e8; --border-strong: #bcc6d0; --context: #aeb9c4;
   --accent: #bc3526; --negative: #b12839; --positive: #22745c;
   --c1: #24759b; --c2: #a87516; --c3: #278167; --c4: #ac6192; --c5: #4194b9; --c6: #c65b2c;
   --font: "Aptos", "Segoe UI", sans-serif;
@@ -64,22 +64,19 @@ input[type=checkbox] { accent-color: var(--accent); width: 18px; height: 18px; }
 .seg button:hover:not(.on), .btn:hover { background: var(--hover); }
 .btn { border: 1px solid var(--border-strong); background: var(--bg); min-height: 42px; }
 .controls .seg button { padding: 6px 13px; }
-.hero { position: relative; padding: 50px 0 34px; border: 0; }
-.hero h1 { animation: enter 360ms ease-out both; }
-@keyframes enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.hero { position: relative; padding: 28px 0 20px; border: 0; }
 .hero-topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .eyebrow { color: var(--accent); }
 .release-label { color: var(--muted); font-size: .75rem; font-variant-numeric: tabular-nums; }
 h1 { font: 700 clamp(2rem, 4vw, 3.3rem)/1.1 var(--display); letter-spacing: -.045em; margin: 24px 0 22px; max-width: 20ch; }
 h1 em { font-family: Georgia, serif; font-weight: 400; letter-spacing: -.055em; color: var(--accent); }
 .lede { color: var(--text-2); max-width: 76ch; font-size: 1.03rem; }
-.reading-guide { margin-top: 28px; padding-block: 24px 4px; border-top: 1px solid var(--border-strong); }
-.reading-guide h2 { font-size: 1.2rem; }
+.reading-guide { margin-top: 14px; }
+.reading-guide summary { font-weight: 650; cursor: pointer; color: var(--accent); }
 .reading-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
 .reading-columns h3 { margin: 8px 0; font-size: .9rem; }
 .reading-columns p { color: var(--text-2); font-size: .85rem; margin: 8px 0 14px; max-width: 65ch; }
-.hero-link { display: inline-flex; align-items: center; gap: 26px; font-size: .85rem; font-weight: 700; margin-top: 8px; }
-.hero-link span { font-size: 1.5rem; }
+.movement { font-variant-numeric: tabular-nums; font-weight: 600; }
 .facts { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); margin-top: 30px; border: 1px solid var(--border-strong); border-radius: 10px; overflow: hidden; background: var(--bg); }
 .facts div { padding: 20px 22px; position: relative; }
 .facts div + div { border-left: 1px solid var(--border); }
@@ -163,11 +160,11 @@ footer p:last-child { display: flex; flex-wrap: wrap; justify-content: space-bet
   .controls select { width: 100%; padding: 7px 8px; }
   .controls input[type=range] { width: 85px; }
   .controls .seg { align-self: end; justify-self: start; }
-  .hero { padding: 30px 0 24px; }
+  .hero { padding: 16px 0; }
   .hero-topline { gap: 5px; }
   .eyebrow { font-size: .6rem; }
   .release-label { font-size: .65rem; }
-  h1 { margin-block: 20px; font-size: clamp(1.9rem,8vw,2.8rem); }
+  h1 { margin-block: 12px; font-size: clamp(1.9rem,8vw,2.8rem); }
   .lede { font-size: .9rem; }
   .reading-columns { grid-template-columns: 1fr; gap: 4px; }
   .facts { grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 24px; }
@@ -182,6 +179,8 @@ footer p:last-child { display: flex; flex-wrap: wrap; justify-content: space-bet
   .row { gap: 12px; }
   .row > label { max-width: 100%; }
   #rankings > .row { align-items: stretch; }
+  #board th, #board td { padding: 9px 7px; }
+  #board .namebtn { width: clamp(112px, 37vw, 180px); white-space: normal; overflow-wrap: break-word; }
   .search-field { width: 100%; }
   .search-field > span { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .search-field input { width: 100%; }
