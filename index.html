@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MMA Career Rankings</title>
+<meta name="description" content="Compare MMA fighters by career, prime and current form. See rank changes since the previous release and explore the fights behind the scores.">
+<link rel="stylesheet" href="style.css?v=b3c23a54d8">
+<script>
+addEventListener("error", (e) => {
+  const m = e.message || "could not load " + (e.target.src || e.target.href);
+  const show = () => { const p = document.getElementById("fail"); p.hidden = false; p.textContent += " " + m.replace(/\.$/, "") + "."; };
+  document.readyState === "loading" ? addEventListener("DOMContentLoaded", show) : show();
+}, true);
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.1.1/plotly.min.js"></script>
+<script defer src="data.js?v=77d8f11778"></script>
+</head>
+<body>
+<a class="skip-link" href="#rankings">Skip to rankings</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">CR</span><span>MMA <b>Career Rankings</b></span></a>
+    <nav aria-label="Analysis sections">
+      <a href="#rankings">Rankings</a><a href="#anatomy">Score</a><a href="#math">Math</a><a href="#fighters">Fighters</a>
+      <a href="#careers">Careers</a><a href="#movers">Movers</a><a href="#streaks">Streaks</a><a href="#upsets">Upsets</a>
+      <a href="#divisions">Weight classes</a><a href="#lineage">Titles</a><a href="#dominance">Dominance</a><a href="#age">Age</a>
+      <a href="#policy">Policy</a><a href="#checks">Checks</a><a href="#benchmark">Benchmark</a>
+    </nav>
+  </div>
+  <details class="filter-panel" open>
+  <summary>Explore the rankings <span>Roster, weight class &amp; depth</span></summary>
+  <div class="controls wrap" id="controls">
+    <span class="label">Explore</span>
+    <div class="seg" id="c-gender"><button data-v="M" class="on">Men</button><button data-v="F">Women</button></div>
+    <label>Weight class <select id="c-div"></select></label>
+    <label>Show top <input id="c-top" type="range" min="5" max="100" step="5" value="30"><output id="o-top">30</output></label>
+    <label>Min rated bouts <input id="c-min" type="range" min="13" max="40" step="1" value="13"><output id="o-min">13</output></label>
+  </div>
+  </details>
+</header>
+
+<main class="wrap" id="top">
+  <p id="fail" class="callout" role="alert" hidden>Part of the page failed; a hard reload (Ctrl+F5) usually fixes it.</p>
+  <section class="hero">
+    <div class="hero-topline"><span id="release-label" class="release-label"></span></div>
+    <h1>MMA Career Rankings</h1>
+    <p class="lede">Compare full careers, the best ten years of each career, or recent UFC form.</p>
+    <details class="reading-guide">
+      <summary>How to read the scores</summary>
+      <p>All-time and Prime include fighters from other promotions. Current and weight-class boards use UFC bouts.</p>
+      <div class="reading-columns">
+        <div>
+          <h3>How All-time is calculated</h3>
+          <p>The score combines championships (30%), career skill (17.5%) and contender wins (52.5%).
+            Title and contender wins are weighted by opponent quality. Career skill measures active years
+            above the division's contender level.</p>
+          <p>Each part is divided by the average of its own 100 highest positive values, then square-rooted
+            and weighted. The total is multiplied by 1,000. The square root limits how much one extreme
+            part can dominate. These weights are chosen scoring rules. A score is a points total,
+            not a percentage advantage over another fighter.</p>
+        </div>
+        <div>
+          <h3>Why a rating can fall after a win</h3>
+          <p>The career chart shows estimated skill at each bout, not accumulated points. The model fits
+            whole careers, so later results can revise earlier estimates.</p>
+          <p>The chart also adjusts each year against that year's contender baseline. If the baseline rises
+            faster than a fighter's raw rating, the plotted line falls even after a win. This happens in
+            GSP's career. A downward step does not necessarily mean the win hurt him.</p>
+          <p>The top-100 normalization applies to the All-time score, not this line. Between releases,
+            a retired fighter's score can fall as the comparison pool improves or the model revises past ratings.</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section id="rankings">
+    <h2>Rankings</h2>
+    <div class="row">
+      <div class="seg" id="c-view">
+        <button data-v="all_time" class="on">All-time</button><button data-v="prime">Prime</button><button data-v="current">Current</button>
+      </div>
+      <label class="class-field">Weight class <select id="c-class" aria-controls="board"></select></label>
+      <label class="search-field"><span>Find a fighter</span><input id="c-search" type="search" placeholder="Search this board…" aria-controls="board"></label>
+    </div>
+    <p class="note" id="board-s" role="status"></p>
+    <div id="board" class="table-wrap" role="region" aria-label="Rankings, scroll for more columns" tabindex="0"></div>
+    <p class="note">Choose a fighter to compare careers. Weight classes follow each fighter’s most frequent UFC division.
+      A blank Prime rank means the fighter did not qualify.</p>
+    <div class="facts" id="facts" aria-label="Published board leaders"></div>
+  </section>
+
+  <section id="anatomy">
+    <h2>Score breakdown</h2>
+    <p class="note"><code>1000 × (a·√championships + (1 − a)·(s·√career skill + (1 − s)·√contender résumé))</code>, each
+      part scaled by its own top-100 mean before the square root, so a career is paid for breadth more than for one
+      extreme part. Ratings are read against their own era. Move the rates to re-rank.</p>
+    <div class="row">
+      <label>Championships weight a <input id="w-a" type="range" min="0" max="1" step="0.025"><output id="o-a"></output></label>
+      <label>Career-skill share s <input id="w-s" type="range" min="0" max="1" step="0.025"><output id="o-s"></output></label>
+      <button id="w-reset" class="btn">Published rates</button>
+    </div>
+    <div id="anat-summary" class="callout"></div>
+    <figure><h3>Score by part</h3><p class="insight" id="anat-chart-i"></p><div id="anat-chart" class="chart"></div><figcaption id="anat-chart-s"></figcaption></figure>
+  </section>
+
+  <section id="math" class="reading-guide">
+    <h2>The math, in plain terms</h2>
+    <div class="reading-columns">
+      <div>
+        <h3>Whole-History Rating</h3>
+        <p>A chess-style rating fitted to every career at once (Coulom, 2008). The gap between two ratings gives
+          each fighter's chance of winning. Because nothing is fixed one fight at a time, a win counts for more
+          when the opponent later proves to be great, and fighters from different decades share one scale.</p>
+        <h3>A neutral starting bout</h3>
+        <p>Each fighter starts with the weight of one imaginary fight against an average opponent, half won and
+          half lost. Without it, a short unbeaten record has no upper limit and could top the board.</p>
+        <h3>Graded results</h3>
+        <p>A finish counts as a full win; decisions and disqualifications count slightly less, and a draw counts
+          as half. A knockout says more about who was better than a split decision does.</p>
+        <h3>A contender line for each year</h3>
+        <p>Every rating is read against that year's contender line: the 60th-best fighter-year rating among men or
+          among women (the top tenth when a year has fewer than 600 rated fighters). The rating scale drifts upward
+          over time, so this compares a 2007 win and a 2023 win fairly.</p>
+      </div>
+      <div>
+        <h3>Win probability raised to a power</h3>
+        <p>A win is valued by the chance the beaten opponent would have beaten a contender: to the fourth power for
+          a title win, the third power for other contender wins. One elite win is worth about five borderline ones,
+          without letting a single win carry a career. The third power was chosen after testing powers 1 to 6.</p>
+        <h3>Promotion weights, pulled toward average</h3>
+        <p>The rating never looks at the promotion. Afterwards, skill and contender-win points are scaled by where
+          they were earned, between 0.20 and 1.00 (UFC 1.00). A career with few promotion-labelled fights is pulled
+          toward the average, so a handful of fights cannot decide it.</p>
+        <h3>Square roots on a common scale</h3>
+        <p>Titles, contender wins and skill are each measured against their top-100 average, square-rooted, then
+          weighted. A career strong in all three beats one huge number in a single part.</p>
+        <h3>Best ten-year window</h3>
+        <p>Prime finds the ten-year stretch with the most wins over contenders and needs at least four. Each win beyond
+          that adds to the score. A ten-year window keeps a peak from being diluted by a long career before or after it.</p>
+      </div>
+    </div>
+    <p class="note">The model has not yet been shown to predict fights better than a simpler rating. These are
+      measured judgements of careers, not betting odds.</p>
+  </section>
+
+  <section id="fighters">
+    <h2>Fighter comparisons</h2>
+    <p class="note">Estimated skill at each bout, up to six fighters: each year is shifted by how far its
+      contender line sat from the average year's, so careers in different eras share one scale. Later bouts revise
+      earlier ratings. This is a hindsight estimate, not a running points total; it can fall after a win.</p>
+    <div class="row"><label>Add fighter <input id="sel-add" list="names" class="pick" placeholder="Type a name"></label>
+      <div id="sel-chips" class="chips"></div></div>
+    <figure><h3>Estimated skill at each bout, adjusted for era</h3><p class="insight" id="arc-chart-i"></p><div id="arc-chart" class="chart"></div><figcaption id="arc-chart-s"></figcaption></figure>
+    <div id="cards" class="cards"></div>
+  </section>
+
+  <section id="careers">
+    <h2>Career scores by year</h2>
+    <p class="note">Career mass adds, for each active year, how far the fighter's average rating stood above that year's bar; no year subtracts.</p>
+    <div class="row"><label>Fighter <input id="rec-pick" list="names" class="pick"></label></div>
+    <figure><h3>Credit by year</h3><p class="insight" id="rec-chart-i"></p><div id="rec-chart" class="chart"></div><figcaption id="rec-chart-s"></figcaption></figure>
+  </section>
+
+  <section id="movers">
+    <h2>Annual rating changes</h2>
+    <div class="row"><label>Year <select id="mov-year"></select></label></div>
+    <figure><h3>Biggest rises and falls</h3><p class="insight" id="mov-chart-i"></p><div id="mov-chart" class="chart"></div><figcaption id="mov-chart-s"></figcaption></figure>
+  </section>
+
+  <section id="streaks">
+    <h2>UFC win streaks</h2>
+    <p class="note">Unbroken UFC win runs; a draw or loss ends one. Click a row to mark it.</p>
+    <div class="row">
+      <label>Sort <select id="st-sort"><option value="length">Longest</option><option value="quality">Toughest schedule</option><option value="title_wins">Most title wins</option></select></label>
+      <label>Min wins <input id="st-min" type="range" min="3" max="15" value="5"><output id="o-st-min">5</output></label>
+    </div>
+    <div id="st-table" class="table-wrap short" role="region" aria-label="Win streaks" tabindex="0"></div>
+    <figure><h3>Length against opposition</h3><p class="insight" id="st-chart-i"></p><div id="st-chart" class="chart"></div><figcaption id="st-chart-s"></figcaption></figure>
+  </section>
+
+  <section id="upsets">
+    <h2>Biggest upsets</h2>
+    <p class="note">UFC wins by the fighter the betting market gave the lowest chance, from no-vig odds.</p>
+    <figure><h3>Winner's chance before the fight</h3><p class="insight" id="up-chart-i"></p><div id="up-chart" class="chart"></div><figcaption id="up-chart-s"></figcaption></figure>
+  </section>
+
+  <section id="divisions">
+    <h2>Weight-class strength</h2>
+    <p class="note">UFC bouts only. These chips and years apply to this section.</p>
+    <div class="row"><div id="dv-chips" class="chips toggles"></div></div>
+    <div class="row">
+      <label>From <input id="dv-y0" type="number" min="1993" max="2026"></label>
+      <label>to <input id="dv-y1" type="number" min="1993" max="2026"></label>
+      <label>Top per class <select id="dv-k"><option>5</option><option selected>10</option><option>15</option><option>25</option></select></label>
+    </div>
+    <figure><h3>Class strength by year</h3><p class="insight" id="dv-heat-i"></p><div id="dv-heat" class="chart"></div><figcaption id="dv-heat-s"></figcaption></figure>
+    <div class="row"><label>Year <input id="dv-year" type="range" min="1993" max="2026"><output id="o-dv-year"></output></label></div>
+    <figure><h3>Top five per class</h3><p class="insight" id="dv-year-chart-i"></p><div id="dv-year-chart" class="chart"></div><figcaption id="dv-year-chart-s"></figcaption></figure>
+    <figure><h3>How fights end</h3><p class="insight" id="dv-mix-i"></p><div id="dv-mix" class="chart"></div><figcaption id="dv-mix-s"></figcaption></figure>
+  </section>
+
+  <section id="lineage">
+    <h2>Title reigns</h2>
+    <div class="row"><label>Class <select id="tl-div"></select></label>
+      <label><input id="tl-int" type="checkbox"> Include interim belts</label></div>
+    <figure><h3>Title history</h3><p class="insight" id="tl-chart-i"></p><div id="tl-chart" class="chart"></div><figcaption id="tl-chart-s"></figcaption></figure>
+  </section>
+
+  <section id="dominance">
+    <h2>Dominance in wins</h2>
+    <p class="note">Strike differential, control time and submission attempts per win. Not a rating input.</p>
+    <div class="row"><label>Min wins <input id="dm-min" type="range" min="3" max="20" value="8"><output id="o-dm-min">8</output></label></div>
+    <figure><h3>Mean dominance per win</h3><p class="insight" id="dm-chart-i"></p><div id="dm-chart" class="chart"></div><figcaption id="dm-chart-s"></figcaption></figure>
+  </section>
+
+  <section id="age">
+    <h2>Age and layoffs against the odds</h2>
+    <p class="note">UFC bouts with betting odds. Each fighter's win rate against the market's no-vig price for them.
+      A gap means the market did not fully price age or time away.</p>
+    <figure><h3>Win rate and market price by age</h3><p class="insight" id="age-chart-i"></p><div id="age-chart" class="chart"></div><figcaption id="age-chart-s"></figcaption></figure>
+    <figure><h3>Win rate and market price by time since the last fight</h3><p class="insight" id="lay-chart-i"></p><div id="lay-chart" class="chart"></div><figcaption id="lay-chart-s"></figcaption></figure>
+  </section>
+
+  <section id="policy">
+    <h2>Integrity policy</h2>
+    <p class="note">Judgement-based deductions for wins with a confirmed PED violation, a disqualification or a missed weight. These do not affect the published boards.</p>
+    <figure><h3>Rank before and after the debits</h3><p class="insight" id="pol-chart-i"></p><div id="pol-chart" class="chart"></div><figcaption id="pol-chart-s"></figcaption></figure>
+    <div id="pol-table" class="table-wrap short" role="region" aria-label="Integrity ledger" tabindex="0"></div>
+  </section>
+
+  <section id="checks">
+    <h2>Forecast accuracy</h2>
+    <p class="note">Each bout's pre-fight win probability against how often those fighters won. Only earlier bouts inform
+      a forecast. The betting market is the benchmark a fight forecast has to beat.</p>
+    <figure><h3>Forecasts against the betting market</h3><p class="insight" id="mk-chart-i"></p><div id="mk-chart" class="chart"></div><figcaption id="mk-chart-s"></figcaption></figure>
+    <figure><h3>Stats model and market, forecast against outcome</h3><p class="insight" id="mkc-chart-i"></p><div id="mkc-chart" class="chart"></div><figcaption id="mkc-chart-s"></figcaption></figure>
+    <div class="row"><label>Bouts <select id="cal-seg"></select></label></div>
+    <figure><h3>Forecast against outcome</h3><p class="insight" id="cal-chart-i"></p><div id="cal-chart" class="chart"></div><figcaption id="cal-chart-s"></figcaption></figure>
+  </section>
+
+  <section id="benchmark">
+    <h2>FightMatrix comparison</h2>
+    <figure><h3>All-time ranks compared with FightMatrix</h3><p class="insight" id="bm-chart-i"></p><div id="bm-chart" class="chart"></div><figcaption id="bm-chart-s"></figcaption></figure>
+  </section>
+
+  <footer>
+    <p id="foot"></p>
+    <p class="note">Published rebuilds record source and result hashes. This site is deployed after the rebuild passes its checks. Forecast tests use card-enumerated history to avoid selecting earlier bouts by a fighter's later career.</p>
+    <p><a href="https://github.com/symonyeal/MMA-Career-Rankings">About the model &amp; source code ↗</a><span>Independent analysis · Not affiliated with the UFC</span></p>
+  </footer>
+</main>
+<datalist id="names"></datalist>
+<script defer src="app.js?v=b14d619246"></script>
+</body>
+</html>
