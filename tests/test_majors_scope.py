@@ -47,7 +47,8 @@ def _canonical() -> pd.DataFrame:
     ])
 
 
-def test_card_rows_become_canonical_rows_keyed_to_ufc_identities():
+# Card rows become canonical rows keyed to ufc identities.
+def test_card_identities():
     bouts = pd.DataFrame([
         _card("1", "Wanderlei Silva", "2", "Kazushi Sakuraba", date="2001-03-25"),
         _card("3", "Some Regional", "4", "Other Regional", date="2002-01-01",
@@ -70,7 +71,8 @@ def test_card_rows_become_canonical_rows_keyed_to_ufc_identities():
     assert other["winner"] == other["loser"] or other["winner"] != other["fighter_a"]
 
 
-def test_an_unrateable_result_is_marked_excluded_not_dropped():
+# An unrateable result is marked excluded not dropped.
+def test_unrateable_excluded():
     bouts = pd.DataFrame([
         _card("1", "Wanderlei Silva", "2", "Kazushi Sakuraba", date="2001-03-25",
               a_outcome="nc", b_outcome="nc", method="No Contest"),
@@ -85,7 +87,8 @@ def test_an_unrateable_result_is_marked_excluded_not_dropped():
     assert "result_not_rateable" in str(by_date.loc[2001, "exclusion_reason"])
 
 
-def test_fighter_page_event_name_recovers_a_known_organization():
+# Fighter page event name recovers a known organization.
+def test_event_name_org():
     row = _card(
         "1", "Wanderlei Silva", "2", "Kazushi Sakuraba", date="2012-06-23"
     )
@@ -100,7 +103,8 @@ def test_fighter_page_event_name_recovers_a_known_organization():
     assert fights.iloc[0]["event_name"] == "UFC 147 - Silva vs. Franklin 2"
 
 
-def test_build_reports_the_bridge_population(tmp_path):
+# Build reports the bridge population.
+def test_bridge(tmp_path):
     """How many fighters the two corpora share is the whole joint fit's leverage."""
     pd.DataFrame([
         _card("1", "Wanderlei Silva", "2", "Kazushi Sakuraba", date="2001-03-25"),
@@ -118,12 +122,14 @@ def test_build_reports_the_bridge_population(tmp_path):
     assert len(fights) == 2
 
 
-def test_missing_corpus_says_which_builder_makes_it(tmp_path):
+# Missing corpus says which builder makes it.
+def test_missing_corpus(tmp_path):
     with pytest.raises(FileNotFoundError, match="build_sherdog_majors"):
         load_majors_bouts(tmp_path)
 
 
-def test_sherdog_birth_dates_read_the_shared_store(tmp_path):
+# Sherdog birth dates read the shared store.
+def test_birth_dates(tmp_path):
     open_cache(tmp_path).put(
         "fighters",
         "17",

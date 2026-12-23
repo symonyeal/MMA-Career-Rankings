@@ -27,7 +27,8 @@ def _write(tmp_path, rows):
     return tmp_path
 
 
-def test_guard_drops_a_bout_already_in_the_ufc_table(tmp_path, capsys):
+# Guard drops a bout already in the ufc table.
+def test_ufc_table(tmp_path, capsys):
     """19 real bouts sat in both tables and updated their ratings twice.
 
     An older depth-one artifact carried UFC bouts -- including bouts already in
@@ -47,7 +48,8 @@ def test_guard_drops_a_bout_already_in_the_ufc_table(tmp_path, capsys):
     assert "already_in_ufc_table" in capsys.readouterr().out
 
 
-def test_guard_drops_rows_the_source_itself_calls_ufc(tmp_path):
+# Guard drops rows the source itself calls ufc.
+def test_source_ufc(tmp_path):
     ufc = pd.DataFrame([_bout("ufc/1", "Alice Ace", "Bob Bee", "2014-05-31", org="UFC")])
     _write(tmp_path, [
         _bout("sherdog/1", "Eve Eff", "Fay Gee", "2019-02-02", org="UFC"),
@@ -59,7 +61,8 @@ def test_guard_drops_rows_the_source_itself_calls_ufc(tmp_path):
     assert merged["fight_url"].tolist() == ["ufc/1", "sherdog/2"]
 
 
-def test_guard_keeps_one_agreeing_duplicate_and_drops_a_contradictory_pair(tmp_path, capsys):
+# Guard keeps one agreeing duplicate and drops a contradictory pair.
+def test_conflicting_duplicates(tmp_path, capsys):
     """One bout per profile perspective, and the perspectives can disagree.
 
     Two rows naming opposite winners cannot both be true. Keeping either
@@ -84,7 +87,8 @@ def test_guard_keeps_one_agreeing_duplicate_and_drops_a_contradictory_pair(tmp_p
     assert "repeated_in_source_table" in report
 
 
-def test_guard_raises_when_nothing_survives(tmp_path):
+# Guard raises when nothing survives.
+def test_empty_raises(tmp_path):
     ufc = pd.DataFrame([_bout("ufc/1", "Alice Ace", "Bob Bee", "2014-05-31", org="UFC")])
     _write(tmp_path, [_bout("sherdog/1", "Bob Bee", "Alice Ace", "2014-05-31", org="UFC")])
 
@@ -92,7 +96,8 @@ def test_guard_raises_when_nothing_survives(tmp_path):
         merge_scope(ufc, tmp_path, scope="fightmatrix", label="rate")
 
 
-def test_disabled_merge_is_untouched(tmp_path):
+# Disabled merge is untouched.
+def test_disabled_merge(tmp_path):
     ufc = pd.DataFrame([_bout("ufc/1", "Alice Ace", "Bob Bee", "2014-05-31", org="UFC")])
     _write(tmp_path, [_bout("sherdog/1", "Carl Cee", "Dan Dee", "2005-01-01")])
 

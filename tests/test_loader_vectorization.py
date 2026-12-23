@@ -70,7 +70,8 @@ def _old_build_canonical_rounds(stats: pd.DataFrame, fights: pd.DataFrame) -> pd
     return s[keep].copy()
 
 
-def test_canonical_rounds_matches_old_function_on_malformed_and_missing_values():
+# Canonical rounds matches old function on malformed and missing values.
+def test_canonical_rounds():
     stats = pd.DataFrame({
         "EVENT": ["E", "E", "missing", "E"],
         "BOUT": ["A vs. B", "A vs. B", "C vs. D", "A vs. B"],
@@ -92,7 +93,8 @@ def test_canonical_rounds_matches_old_function_on_malformed_and_missing_values()
     )
 
 
-def test_canonical_rounds_matches_old_function_for_all_valid_and_all_missing():
+# Canonical rounds matches old function for all valid and all missing.
+def test_canonical_rounds_parity():
     fights = pd.DataFrame({
         "event_name": ["E"], "bout_string": ["A vs. B"], "fight_url": ["url"],
         "event_date": [pd.Timestamp("2020-01-01")],
@@ -113,7 +115,8 @@ def test_canonical_rounds_matches_old_function_for_all_valid_and_all_missing():
         )
 
 
-def test_indexed_identity_overlap_matches_pairwise_rule():
+# Indexed identity overlap matches pairwise rule.
+def test_overlap_index():
     day = pd.Timestamp("2020-01-01")
     canonical = {
         "A": {(day, "x"), (day + pd.Timedelta(days=2), "y")},
@@ -127,7 +130,8 @@ def test_indexed_identity_overlap_matches_pairwise_rule():
     }
 
 
-def test_identity_minimum_overlap_zero_preserves_zero_score_candidates():
+# Identity minimum overlap zero preserves zero score candidates.
+def test_zero_overlap():
     identity = pd.DataFrame({
         "sherdog_id": ["1"], "sherdog_name": ["Unjoined"],
         "canonical_name": ["Unjoined"], "join_method": ["unjoined"],

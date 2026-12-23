@@ -297,8 +297,9 @@ pub fn kahan_sum(a: &[f64]) -> f64 {
 mod tests {
     use super::*;
 
+    /// Repr matches python.
     #[test]
-    fn repr_matches_python() {
+    fn float_repr() {
         for (x, s) in [
             (1.0, "1.0"),
             (1813.7, "1813.7"),
@@ -313,6 +314,7 @@ mod tests {
         }
     }
 
+    /// Rounding modes.
     #[test]
     fn rounding_modes() {
         assert_eq!(np_round(2.675, 2), 2.68); // the product rounds to 267.5 first

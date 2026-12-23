@@ -417,7 +417,7 @@ mod tests {
 
     /// `tests/fixtures/rule_parity.json` is also asserted by `tests/test_rule_parity.py`.
     #[test]
-    fn ped_text_rules_match_the_python_staging() {
+    fn ped_parity() {
         let cases = crate::names::parity_cases();
         for c in cases["ped"].as_array().unwrap() {
             let [text, a, b, ped, fighter] = [0, 1, 2, 3, 4].map(|i| &c[i]);
@@ -440,8 +440,9 @@ mod tests {
         }
     }
 
+    /// Rejects contradictory source outcomes.
     #[test]
-    fn rejects_contradictory_source_outcomes() {
+    fn outcomes() {
         for (winner, loser, draw, nc) in [
             ("Carol", "Bob", false, false),
             ("Alice", "Alice", false, false),
@@ -470,8 +471,9 @@ mod tests {
         );
     }
 
+    /// Construction preserves participants and score domain.
     #[test]
-    fn construction_preserves_participants_and_score_domain() {
+    fn construction() {
         for (a, b) in [("", "Bob"), ("Alice", " "), ("Alice", "Alice")] {
             assert!(Bout::new(a.into(), b.into(), 1, Outcome::Draw, 0.5).is_err());
         }
@@ -498,8 +500,9 @@ mod tests {
         }
     }
 
+    /// Predictive history uses enumerated cards not eventual career selection.
     #[test]
-    fn predictive_history_uses_enumerated_cards_not_eventual_career_selection() {
+    fn predictive_cards() {
         let mut b = Bout::new(
             "Alice".into(),
             "Bob".into(),

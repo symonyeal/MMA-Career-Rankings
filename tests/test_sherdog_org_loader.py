@@ -58,7 +58,8 @@ EVENT_HTML = """
 """
 
 
-def test_event_parses_main_card_and_undercard():
+# Event parses main card and undercard.
+def test_main_card():
     event, bouts = sol.parse_event(EVENT_HTML, "/events/Pride-32-The-Real-Deal-4088")
     assert event["org"] == "PRIDE"
     assert event["event_date"] == "2006-10-21"
@@ -80,7 +81,8 @@ def test_event_parses_main_card_and_undercard():
     assert under["end_time_seconds"] == 154
 
 
-def test_the_org_link_not_the_slug_decides_the_promotion():
+# The org link not the slug decides the promotion.
+def test_org_link():
     """An org page lists sidebar events from other promotions; the link rejects them."""
     foreign = EVENT_HTML.replace(
         '<a href="/organizations/Pride-Fighting-Championships-3">Pride</a>',
@@ -99,7 +101,8 @@ def test_the_org_link_not_the_slug_decides_the_promotion():
     assert len(bouts) == 2
 
 
-def test_a_reset_connection_skips_the_page_instead_of_killing_the_crawl(monkeypatch, tmp_path):
+# A reset connection skips the page instead of killing the crawl.
+def test_reset(monkeypatch, tmp_path):
     """One unreachable page must not discard hours of completed crawling."""
     org_html = '<a href="/events/Pride-32-The-Real-Deal-4088">e</a>'
 
@@ -120,7 +123,8 @@ def test_a_reset_connection_skips_the_page_instead_of_killing_the_crawl(monkeypa
     assert events.attrs["unreachable"] == ["/events/Pride-32-The-Real-Deal-4088"]
 
 
-def test_fetch_returns_none_on_404_and_raises_on_repeated_failure(tmp_path, monkeypatch):
+# Fetch returns none on 404 and raises on repeated failure.
+def test_fetch_errors(tmp_path, monkeypatch):
     monkeypatch.setattr(sol.time, "sleep", lambda _s: None)  # skip the real backoff
 
     class Resp:
@@ -143,7 +147,8 @@ def test_fetch_returns_none_on_404_and_raises_on_repeated_failure(tmp_path, monk
         sol.fetch(Session(503), "/x", tmp_path, "events", "2")
 
 
-def test_cached_pages_rebuild_without_network(tmp_path):
+# Cached pages rebuild without network.
+def test_cache_rebuild(tmp_path):
     open_cache(tmp_path).put("events", "4088", EVENT_HTML)
 
     bouts, events = sol.parse_cached_events(tmp_path)
@@ -152,7 +157,8 @@ def test_cached_pages_rebuild_without_network(tmp_path):
     assert set(bouts["org"]) == {"PRIDE"}
 
 
-def test_duplicate_bouts_across_events_are_deduped():
+# Duplicate bouts across events are deduped.
+def test_dedupe_bouts():
     bouts, _ = sol._frames(
         [{"event_id": "1", "fighter_a_id": "a", "fighter_b_id": "b", "x": 1},
          {"event_id": "1", "fighter_a_id": "a", "fighter_b_id": "b", "x": 2}],
@@ -184,7 +190,8 @@ CAREER_HTML = """
 """
 
 
-def test_fighter_career_keeps_opponent_ids_and_dates():
+# Fighter career keeps opponent ids and dates.
+def test_fighter_career():
     rows = sol.parse_fighter_career(CAREER_HTML, "1500")
     assert len(rows) == 2  # the scheduled "NR" row is not a result
     win, loss = rows
@@ -201,7 +208,8 @@ def test_fighter_career_keeps_opponent_ids_and_dates():
     assert win["org"] is None and win["source"] == "fighter_page"
 
 
-def test_merge_prefers_the_event_card_and_dedupes_the_mirror_row():
+# Merge prefers the event card and dedupes the mirror row.
+def test_merge():
     """The same bout appears on both fighters' pages and on the card."""
     event = pd.DataFrame([{
         "event_id": "91", "fighter_a_id": "284", "fighter_b_id": "1500",
@@ -224,7 +232,8 @@ def test_merge_prefers_the_event_card_and_dedupes_the_mirror_row():
     assert merged["event_id"].tolist().count("77") == 1
 
 
-def test_the_slug_prefilter_matches_a_promotions_former_name():
+# The slug prefilter matches a promotions former name.
+def test_former_name():
     """Bellator's 2009-2012 events are slugged from its pre-rebrand name.
 
     A prefix-anchored prefilter lost all of them and the crawl still converged,

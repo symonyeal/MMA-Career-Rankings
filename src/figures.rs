@@ -258,8 +258,9 @@ mod tests {
         .collect()
     }
 
+    /// Claims hold or error.
     #[test]
-    fn claims_hold_or_error() {
+    fn claim_checks() {
         assert!(verify(&figures(|_, x| x)).is_ok());
         let e = verify(&figures(|k, x| if k == "era_gap" { -x } else { x })).unwrap_err();
         assert!(e.0.contains("era line rises"), "{e}");
@@ -267,8 +268,9 @@ mod tests {
         assert!(e.0.contains("ahead on résumé"), "{e}");
     }
 
+    // Missing fighter is an error.
     #[test]
-    fn missing_fighter_is_an_error() {
+    fn missing_fighter() {
         use crate::frame::Table;
         use crate::layoff::Layoff;
         let cur = Table::default()

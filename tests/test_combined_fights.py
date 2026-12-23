@@ -40,7 +40,8 @@ def _bout(
     }
 
 
-def test_combined_fights_preserves_union_columns_and_writes_summary(tmp_path: Path):
+# Combined fights preserves union columns and writes summary.
+def test_union_columns(tmp_path: Path):
     snapshot = tmp_path / "snapshot"
     snapshot.mkdir()
     canonical = pd.DataFrame(
@@ -83,7 +84,8 @@ def test_combined_fights_preserves_union_columns_and_writes_summary(tmp_path: Pa
     assert summary["duplicate_fingerprints"] == 0
 
 
-def test_combined_fights_refuses_duplicate_canonical_bouts(tmp_path: Path):
+# Combined fights refuses duplicate canonical bouts.
+def test_duplicate_bouts(tmp_path: Path):
     snapshot = tmp_path / "snapshot"
     snapshot.mkdir()
     duplicated = pd.DataFrame(
@@ -98,7 +100,8 @@ def test_combined_fights_refuses_duplicate_canonical_bouts(tmp_path: Path):
         build_combined_fights(snapshot, scope="ufc")
 
 
-def test_combined_fights_preserves_distinct_canonical_same_day_rematches(tmp_path: Path):
+# Combined fights preserves distinct canonical same day rematches.
+def test_same_day_rematches(tmp_path: Path):
     snapshot = tmp_path / "snapshot"
     snapshot.mkdir()
     pd.DataFrame(
@@ -116,7 +119,8 @@ def test_combined_fights_preserves_distinct_canonical_same_day_rematches(tmp_pat
     assert summary["duplicate_bout_keys"] == 0
 
 
-def test_combined_fights_collapses_date_drift_and_keeps_corpus_membership(tmp_path: Path):
+# Combined fights collapses date drift and keeps corpus membership.
+def test_date_drift(tmp_path: Path):
     snapshot = tmp_path / "snapshot"
     snapshot.mkdir()
     pd.DataFrame([
@@ -180,7 +184,8 @@ def _three_corpus_snapshot(snapshot: Path) -> None:
     ]).to_parquet(snapshot / SCOPE_ARTIFACT["fightmatrix"], index=False)
 
 
-def test_narrowing_is_possible_when_it_is_the_intent(tmp_path: Path):
+# Narrowing is possible when it is the intent.
+def test_intentional_narrowing(tmp_path: Path):
     snapshot = tmp_path / "snapshot"
     snapshot.mkdir()
     _three_corpus_snapshot(snapshot)
@@ -189,7 +194,8 @@ def test_narrowing_is_possible_when_it_is_the_intent(tmp_path: Path):
     assert set(narrowed["source_corpora"]) == {"ufc", "majors"}
 
 
-def test_a_write_that_would_drop_a_corpus_raises(tmp_path: Path):
+# A write that would drop a corpus raises.
+def test_corpus_drop(tmp_path: Path):
     snapshot = tmp_path / "snapshot"
     snapshot.mkdir()
     _three_corpus_snapshot(snapshot)

@@ -419,8 +419,9 @@ pub fn calibration(g: &Glicko, rated: &[Bout]) -> Table {
 mod tests {
     use super::*;
 
+    /// Admitted outcomes have explicit glicko evidence.
     #[test]
-    fn admitted_outcomes_have_explicit_glicko_evidence() {
+    fn glicko_outcomes() {
         for (outcome, canonical) in [
             (Outcome::Win(Corner::A), [1.0, 0.0]),
             (Outcome::Win(Corner::B), [0.0, 1.0]),
@@ -445,7 +446,7 @@ mod tests {
 
     /// Glickman (2012), "Example of the Glicko-2 system": 1500/200/0.06 against three opponents.
     #[test]
-    fn glickman_worked_example() {
+    fn glickman() {
         let o = |mu, phi| Rating {
             mu,
             phi,

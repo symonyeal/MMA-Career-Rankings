@@ -470,8 +470,9 @@ mod tests {
         dir.join(name)
     }
 
+    // A missing column is named with its file.
     #[test]
-    fn a_missing_column_is_named_with_its_file() {
+    fn column_file_diagnostic() {
         let path = scratch("ratings.parquet");
         Table::default()
             .f64("mu", &[1.0])
@@ -493,8 +494,9 @@ mod tests {
         assert!(e.0.starts_with("no/such.parquet: "), "{e}");
     }
 
+    // An accessor on a missing column names the file and column.
     #[test]
-    fn an_accessor_on_a_missing_column_names_the_file_and_column() {
+    fn accessor_column_diagnostic() {
         let path = scratch("accessor.parquet");
         Table::default().f64("mu", &[1.0]).write(&path).unwrap();
         let f = Frame::read(&path, &["mu"]).unwrap();
@@ -506,8 +508,9 @@ mod tests {
         assert!(f.select(&["phi"]).is_err());
     }
 
+    /// Gregorian dates reject normalization.
     #[test]
-    fn gregorian_dates_reject_normalization() {
+    fn gregorian() {
         for s in [
             "2026-02-30",
             "2026-13-01",
@@ -523,8 +526,9 @@ mod tests {
         }
     }
 
+    /// Required columns do not impute missing values.
     #[test]
-    fn required_columns_do_not_impute_missing_values() {
+    fn required_nulls() {
         let f = Table::default().opt_i64("count", &[None, Some(0)]).frame();
         assert_eq!(f.opt_i64("count").unwrap(), [None, Some(0)]);
         let e = f.i64("count").unwrap_err();
@@ -545,8 +549,9 @@ mod tests {
         assert_eq!(e.0, "column flag: null in required boolean, row 0");
     }
 
+    // A csv missing column is named.
     #[test]
-    fn a_csv_missing_column_is_named() {
+    fn csv_missing_column() {
         let path = scratch("rules.csv");
         std::fs::write(&path, "a,b\n1,2\n").unwrap();
         assert_eq!(csv_rows(&path, &["b", "a"]).unwrap(), [["2", "1"]]);
@@ -554,9 +559,10 @@ mod tests {
         assert_eq!(e.0, format!("{}: missing column c", path.display()));
     }
 
+    /// Stages cannot silently shadow columns.
     #[test]
     #[should_panic(expected = "duplicate column score")]
-    fn stages_cannot_silently_shadow_columns() {
+    fn duplicate_column() {
         Table::default()
             .i64("score", &[1])
             .frame()

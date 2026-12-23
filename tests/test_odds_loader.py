@@ -18,31 +18,36 @@ from loaders.odds_loader import (
 # ---------------------------------------------------------------------------
 # American odds
 
-def test_american_plus_200_is_one_third():
+# American plus 200 is one third.
+def test_american_plus_200():
     # +200 underdog -> 100 / (200 + 100) = 1/3
     assert american_to_implied(200) == pytest.approx(1.0 / 3.0)
 
 
-def test_american_minus_200_is_two_thirds():
+# American minus 200 is two thirds.
+def test_american_minus_200():
     # -200 favorite -> 200 / (200 + 100) = 2/3
     assert american_to_implied(-200) == pytest.approx(2.0 / 3.0)
 
 
-def test_american_minus_110_is_near_coin_flip():
+# American minus 110 is near coin flip.
+def test_american_minus_110():
     # The classic juiced line: both sides at -110 imply 0.524 each.
     p = american_to_implied(-110)
     assert p == pytest.approx(110.0 / 210.0)
     assert 0.52 < p < 0.53
 
 
-def test_american_invalid_inputs_return_none():
+# American invalid inputs return none.
+def test_invalid_american_odds():
     assert american_to_implied(None) is None
     assert american_to_implied(0) is None
     assert american_to_implied(float("nan")) is None
     assert american_to_implied("not a number") is None
 
 
-def test_american_to_decimal_round_trips_through_implied():
+# American to decimal round trips through implied.
+def test_american_to_decimal():
     # +200 -> decimal 3.0 -> implied 1/3.
     assert american_to_decimal(200) == pytest.approx(3.0)
     # -200 -> decimal 1.5 -> implied 2/3.
@@ -52,15 +57,18 @@ def test_american_to_decimal_round_trips_through_implied():
 # ---------------------------------------------------------------------------
 # Decimal odds
 
-def test_decimal_two_is_fifty_percent():
+# Decimal two is fifty percent.
+def test_decimal_two():
     assert decimal_to_implied(2.0) == pytest.approx(0.5)
 
 
-def test_decimal_one_point_five_is_two_thirds():
+# Decimal one point five is two thirds.
+def test_decimal_1_5():
     assert decimal_to_implied(1.5) == pytest.approx(2.0 / 3.0)
 
 
-def test_decimal_invalid_inputs_return_none():
+# Decimal invalid inputs return none.
+def test_invalid_decimal_odds():
     assert decimal_to_implied(None) is None
     assert decimal_to_implied(1.0) is None       # 1.0 means no payout
     assert decimal_to_implied(0.5) is None       # nonsense
@@ -116,13 +124,15 @@ def _sample_raw_odds() -> pd.DataFrame:
     ])
 
 
-def test_compute_implied_probs_adds_expected_columns():
+# Compute implied probs adds expected columns.
+def test_implied_adds_columns():
     df = compute_implied_probs(_sample_raw_odds())
     for col in ENRICHED_ODDS_COLUMNS:
         assert col in df.columns
 
 
-def test_compute_implied_probs_identifies_american_favorite():
+# Compute implied probs identifies american favorite.
+def test_american_favorite():
     df = compute_implied_probs(_sample_raw_odds()).set_index("fight_url")
     row = df.loc["u/fav-a"]
     assert row["market_favorite"] == "Alice"
@@ -133,7 +143,8 @@ def test_compute_implied_probs_identifies_american_favorite():
     assert row["odds_data_quality"] == "ok"
 
 
-def test_compute_implied_probs_identifies_decimal_favorite():
+# Compute implied probs identifies decimal favorite.
+def test_decimal_favorite():
     df = compute_implied_probs(_sample_raw_odds()).set_index("fight_url")
     row = df.loc["u/dec-b"]
     # decimal 1.5 = implied 0.667 = favorite; 3.0 = 0.333 = underdog
@@ -142,7 +153,8 @@ def test_compute_implied_probs_identifies_decimal_favorite():
     assert row["odds_data_quality"] == "ok"
 
 
-def test_compute_implied_probs_coinflip_has_no_favorite():
+# Compute implied probs coinflip has no favorite.
+def test_even_odds():
     df = compute_implied_probs(_sample_raw_odds()).set_index("fight_url")
     row = df.loc["u/flip"]
     # exact -110/-110 -> exact 0.5/0.5 after no-vig -> no defined favorite
@@ -153,7 +165,8 @@ def test_compute_implied_probs_coinflip_has_no_favorite():
     assert row["odds_data_quality"] == "ok"
 
 
-def test_compute_implied_probs_flags_one_side_missing():
+# Compute implied probs flags one side missing.
+def test_one_side_missing():
     df = compute_implied_probs(_sample_raw_odds()).set_index("fight_url")
     row = df.loc["u/missing-b"]
     assert row["odds_data_quality"] == "one_side_missing"
@@ -164,7 +177,8 @@ def test_compute_implied_probs_flags_one_side_missing():
     assert pd.isna(row["implied_prob_a_no_vig"])
 
 
-def test_compute_implied_probs_on_empty_frame_returns_enriched_schema():
+# Compute implied probs on empty frame returns enriched schema.
+def test_empty_enriched_schema():
     raw = pd.DataFrame({c: pd.Series(dtype="object") for c in RAW_ODDS_COLUMNS})
     out = compute_implied_probs(raw)
     for col in ENRICHED_ODDS_COLUMNS:

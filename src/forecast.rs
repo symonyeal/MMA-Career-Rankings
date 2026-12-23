@@ -793,8 +793,9 @@ mod tests {
 
     /// A year's forecast reads only bouts dated before that year: dropping or reversing every later
     /// bout leaves it unchanged.
+    // A forecast ignores later bouts.
     #[test]
-    fn a_forecast_ignores_later_bouts() {
+    fn forecast_cutoff() {
         let mut full = synthetic(None);
         walk_forward(&mut full).unwrap();
         let mut cut: Vec<Test> = synthetic(None)
@@ -813,8 +814,9 @@ mod tests {
         }
     }
 
+    /// An empty training set is a named error.
     #[test]
-    fn an_empty_training_set_is_a_named_error() {
+    fn empty_training() {
         let mut only: Vec<Test> = synthetic(None)
             .into_iter()
             .filter(|t| year(t.day) == Y0)

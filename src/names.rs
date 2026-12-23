@@ -92,8 +92,9 @@ pub fn parity_cases() -> serde_json::Value {
 mod tests {
     use super::*;
 
+    /// Name keys match the python staging.
     #[test]
-    fn name_keys_match_the_python_staging() {
+    fn name_key_parity() {
         let names = Names {
             alias: HashMap::new(),
         };
@@ -104,8 +105,9 @@ mod tests {
         }
     }
 
+    // A missing alias file is named.
     #[test]
-    fn a_missing_alias_file_is_named() {
+    fn missing_alias_file() {
         let e = Names::load(Path::new("no/such/root")).err().unwrap();
         assert!(e.0.contains("fighter_aliases.csv"), "{e}");
     }

@@ -8,7 +8,8 @@ import pytest
 import refresh
 
 
-def test_refresh_stages_then_runs_the_model_then_writes_the_changelog(tmp_path: Path, monkeypatch):
+# Refresh stages then runs the model then writes the changelog.
+def test_refresh_order(tmp_path: Path, monkeypatch):
     project_root = tmp_path / "project"
     greco_dir = tmp_path / "greco"
     snapshot = project_root / "data" / "snapshots" / "2026-08-20"
@@ -49,7 +50,8 @@ def test_refresh_stages_then_runs_the_model_then_writes_the_changelog(tmp_path: 
     assert order == ["stage", "combined", "coverage", "model", "changelog"]
 
 
-def test_no_flags_means_the_published_configuration():
+# No flags means the published configuration.
+def test_config():
     """A plain refresh on any machine stages what the published fit read."""
     args = refresh.parse_args([])
     assert args.include_external
@@ -59,7 +61,8 @@ def test_no_flags_means_the_published_configuration():
     assert not opted_out.include_fightmatrix_profiles
 
 
-def test_profile_staging_into_a_new_snapshot_does_not_need_ratings(tmp_path):
+# Profile staging into a new snapshot does not need ratings.
+def test_profile_staging_no_ratings(tmp_path):
     """``refresh.py --snapshot-date <new date>`` stages FightMatrix profiles
     before the ratings exist. It used to read ``ratings_current.parquet`` from
     the new folder for a bout weight the production fit discards, and crashed."""
@@ -76,7 +79,8 @@ def test_profile_staging_into_a_new_snapshot_does_not_need_ratings(tmp_path):
     assert weights.index.equals(fights.index)
 
 
-def test_the_changelog_compares_against_the_previous_release_not_a_research_run(tmp_path):
+# The changelog compares against the previous release not a research run.
+def test_changelog_previous_release(tmp_path):
     """``2026-08-13-fightmatrix-public`` sorts after ``2026-08-13``, so picking the
     greatest name before the new date compared a refresh with a research run and
     published movers such as Brendan Loughnane +923."""
@@ -88,7 +92,8 @@ def test_the_changelog_compares_against_the_previous_release_not_a_research_run(
     assert previous is not None and previous.name == "2026-08-13"
 
 
-def test_a_published_scope_that_cannot_stage_stops_the_refresh(tmp_path: Path, monkeypatch):
+# A published scope that cannot stage stops the refresh.
+def test_published_scope(tmp_path: Path, monkeypatch):
     def missing(_snapshot):
         raise FileNotFoundError("no sherdog corpus")
 
@@ -98,7 +103,8 @@ def test_a_published_scope_that_cannot_stage_stops_the_refresh(tmp_path: Path, m
         refresh.stage_scopes(tmp_path)
 
 
-def test_an_unpublished_scope_that_cannot_stage_is_reported(tmp_path: Path, monkeypatch):
+# An unpublished scope that cannot stage is reported.
+def test_unpublished_scope(tmp_path: Path, monkeypatch):
     monkeypatch.setattr(refresh, "stage_pre_unified_scope", lambda _s: {"bouts": 1})
     monkeypatch.setattr("loaders.majors_scope.stage_majors_scope", lambda _s: (_ for _ in ()).throw(ValueError("x")))
     monkeypatch.setattr(refresh, "DEFAULT_PUBLISHED_SCOPE", "pre_unified")

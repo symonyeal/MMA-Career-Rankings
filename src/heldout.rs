@@ -247,8 +247,9 @@ mod tests {
     use crate::bouts::{Corner, Outcome};
     use crate::frame::parse_day;
 
+    /// Retrospective career rows cannot change heldout forecasts.
     #[test]
-    fn retrospective_career_rows_cannot_change_heldout_forecasts() {
+    fn retrospective_rows() {
         let bout = |date: &str, org: &str, source: &str| {
             let mut b = Bout::new(
                 "Alice".into(),

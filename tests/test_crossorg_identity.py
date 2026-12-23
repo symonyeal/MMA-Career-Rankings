@@ -21,7 +21,8 @@ def _bouts(rows: list[tuple[str, str, str, str, str]]) -> pd.DataFrame:
                                        "fighter_b_id", "fighter_b", "event_date"])
 
 
-def test_exact_key_joins_and_an_unknown_keeps_its_own_identity():
+# Exact key joins and an unknown keeps its own identity.
+def test_exact_key():
     bouts = _bouts([
         ("1500", "Fedor Emelianenko", "999", "Martin Lazarov", "2000-05-21"),
     ])
@@ -34,7 +35,8 @@ def test_exact_key_joins_and_an_unknown_keeps_its_own_identity():
     assert by_id.loc["999", "join_method"] == "unjoined"
 
 
-def test_a_ring_name_joins_only_through_a_verified_override():
+# A ring name joins only through a verified override.
+def test_ring_override():
     bouts = _bouts([("7448", "Ronaldo Souza", "1500", "Fedor Emelianenko", "2006-12-17")])
 
     without = build_identity_map(bouts, CORE, overrides={})
@@ -48,7 +50,8 @@ def test_a_ring_name_joins_only_through_a_verified_override():
     assert row["join_method"] == "override"
 
 
-def test_an_id_override_beats_an_unrelated_exact_namesake():
+# An id override beats an unrelated exact namesake.
+def test_id_override():
     bouts = _bouts([
         ("true", "Christopher Mario Beal", "500", "Chris Kelades", "2015-08-23"),
         ("other", "Chris Beal", "501", "Regional Guy", "2018-01-01"),
@@ -65,7 +68,8 @@ def test_an_id_override_beats_an_unrelated_exact_namesake():
     assert identity.loc["other", "canonical_name"] == "Chris Beal (sherdog:other)"
 
 
-def test_disambiguated_source_id_is_carried_onto_the_matching_ufc_row():
+# Disambiguated source id is carried onto the matching ufc row.
+def test_source_id():
     ufc = pd.DataFrame([
         {
             "fighter_a": "Bruno Silva",
@@ -91,7 +95,8 @@ def test_disambiguated_source_id_is_carried_onto_the_matching_ufc_row():
     assert got["loser"] == "Bruno Silva (sherdog:118601)"
 
 
-def test_verified_alias_is_carried_by_a_unique_date_and_opponent_anchor():
+# Verified alias is carried by a unique date and opponent anchor.
+def test_alias_anchor():
     ufc = pd.DataFrame([{
         "fighter_a": "Rafael Cerquiera", "fighter_b": "Ibo Aslan",
         "winner": "Ibo Aslan", "loser": "Rafael Cerquiera",
@@ -109,7 +114,8 @@ def test_verified_alias_is_carried_by_a_unique_date_and_opponent_anchor():
     assert got["loser"] == "Rafael Cerqueira"
 
 
-def test_same_day_tournament_anchor_abstains():
+# Same day tournament anchor abstains.
+def test_same_day():
     ufc = pd.DataFrame([
         {"fighter_a": "Ken Shamrock", "fighter_b": "Felix Lee Mitchell",
          "event_date": "1994-09-09"},
@@ -128,7 +134,8 @@ def test_same_day_tournament_anchor_abstains():
     assert list(got["fighter_b"]) == ["Felix Lee Mitchell", "Christophe Leninger"]
 
 
-def test_two_ids_claiming_one_name_are_both_refused():
+# Two ids claiming one name are both refused.
+def test_name_collision():
     """Sherdog carries two Anderson Silvas; a name cannot tell them apart."""
     bouts = _bouts([
         ("1356", "Anderson Silva", "1500", "Fedor Emelianenko", "2006-10-21"),
@@ -142,7 +149,8 @@ def test_two_ids_claiming_one_name_are_both_refused():
     )
 
 
-def test_the_contested_name_goes_to_the_id_whose_dates_match_the_ufc_record():
+# The contested name goes to the id whose dates match the ufc record.
+def test_contested_name():
     bouts = _bouts([
         ("1356", "Anderson Silva", "500", "Rich Franklin", "2006-10-14"),
         ("1356", "Anderson Silva", "501", "Dan Henderson", "2008-03-01"),
@@ -163,7 +171,8 @@ def test_the_contested_name_goes_to_the_id_whose_dates_match_the_ufc_record():
     assert resolved.loc["133403", "canonical_name"] != "Anderson Silva"
 
 
-def test_one_matching_date_is_not_enough_to_award_a_name():
+# One matching date is not enough to award a name.
+def test_one_date():
     bouts = _bouts([
         ("1356", "Anderson Silva", "500", "Rich Franklin", "2006-10-14"),
         ("133403", "Anderson Silva", "502", "Regional Guy", "2015-06-06"),
@@ -177,7 +186,8 @@ def test_one_matching_date_is_not_enough_to_award_a_name():
     assert "collision_resolved" not in set(resolved["join_method"])
 
 
-def test_names_and_summary_survive_spelling_variants():
+# Names and summary survive spelling variants.
+def test_spelling_variants():
     bouts = _bouts([
         ("1500", "Fedor Emelianenko", "999", "Martin Lazarov", "2000-05-21"),
         ("1500", "Fedor  Emelianenko", "998", "Kerry Schall", "2001-04-20"),
@@ -189,7 +199,8 @@ def test_names_and_summary_survive_spelling_variants():
     assert summary(identity)["fighters"] == 3
 
 
-def test_unjoined_namesakes_do_not_collapse_into_one_fighter():
+# Unjoined namesakes do not collapse into one fighter.
+def test_separate_namesakes():
     """Two regional fighters sharing a name are two fighters, not one."""
     bouts = _bouts([
         ("111", "Joao Silva", "999", "Someone", "2010-01-01"),
@@ -203,7 +214,8 @@ def test_unjoined_namesakes_do_not_collapse_into_one_fighter():
     assert identity.loc["333", "canonical_name"] == "Unique Person"
 
 
-def test_bout_evidence_joins_a_ring_name_no_name_rule_could_reach():
+# Bout evidence joins a ring name no name rule could reach.
+def test_ring_name_by_bout():
     """Patchy Mix: 'Patrick Mix' on Sherdog, 'Patchy Mix' in the canonical set."""
     bouts = _bouts([
         ("161007", "Patrick Mix", "700", "Kyoji Horiguchi", "2022-04-23"),
@@ -226,7 +238,8 @@ def test_bout_evidence_joins_a_ring_name_no_name_rule_could_reach():
     assert resolved.loc["161007", "join_method"] == "bout_evidence"
 
 
-def test_bout_evidence_does_not_merge_brothers():
+# Bout evidence does not merge brothers.
+def test_distinct_brothers():
     """Murilo Rua shares no bout with Mauricio Rua, so nothing joins."""
     bouts = _bouts([
         ("5707", "Murilo Rua", "800", "Some Opponent", "2005-01-01"),
@@ -243,7 +256,8 @@ def test_bout_evidence_does_not_merge_brothers():
     assert "bout_evidence" not in set(resolved["join_method"])
 
 
-def test_one_shared_bout_is_not_enough_and_a_tie_abstains():
+# One shared bout is not enough and a tie abstains.
+def test_shared_bout():
     bouts = _bouts([("900", "Ambiguous Guy", "901", "Shared Opponent", "2020-01-01")])
     canonical = pd.DataFrame([
         {"fighter_a": "Fighter One", "fighter_b": "Shared Opponent",
@@ -256,7 +270,8 @@ def test_one_shared_bout_is_not_enough_and_a_tie_abstains():
     assert "bout_evidence" not in set(resolved["join_method"])
 
 
-def test_bout_evidence_tolerates_the_one_day_date_drift():
+# Bout evidence tolerates the one day date drift.
+def test_one_day_drift():
     bouts = _bouts([
         ("161007", "Patrick Mix", "702", "Mario Bautista", "2025-06-08"),
         ("161007", "Patrick Mix", "703", "Jakub Wiklacz", "2025-10-05"),

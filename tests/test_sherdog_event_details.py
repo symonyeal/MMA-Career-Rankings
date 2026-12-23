@@ -101,7 +101,8 @@ def _stored_row() -> pd.DataFrame:
     ])
 
 
-def test_cached_event_evidence_replaces_missing_fields_without_adding_bouts(monkeypatch):
+# Cached event evidence replaces missing fields without adding bouts.
+def test_cache_fill(monkeypatch):
     stored = _stored_row()
     monkeypatch.setattr(details, "open_cache", lambda _path: _Cache())
 
@@ -120,7 +121,8 @@ def test_cached_event_evidence_replaces_missing_fields_without_adding_bouts(monk
     assert report["after"]["weight_class_share"] == 1.0
 
 
-def test_a_pair_met_twice_on_one_card_does_not_widen_the_corpus(monkeypatch):
+# A pair met twice on one card does not widen the corpus.
+def test_rematch(monkeypatch):
     stored = _stored_row()
 
     class _RematchCache(_Cache):
@@ -138,7 +140,8 @@ def test_a_pair_met_twice_on_one_card_does_not_widen_the_corpus(monkeypatch):
     assert hydrated.loc[0, "weight_class"] == "Middleweight"
 
 
-def test_events_that_can_move_a_tier_are_fetched_first():
+# Events that can move a tier are fetched first.
+def test_fetch_priority():
     """A named promotion outranks a bigger card from an unnamed one.
 
     Without this the crawl spends its first hours on pages that resolve to

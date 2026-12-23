@@ -14,7 +14,7 @@ from loaders.odds_ingest_mdabbert import (
 from loaders.odds_loader import RAW_ODDS_COLUMNS
 
 
-def _write_minimal_csv(path: Path) -> Path:
+def _write_odds_csv(path: Path) -> Path:
     df = pd.DataFrame([
         {"R_fighter": "Alice", "B_fighter": "Bob", "R_odds": 150, "B_odds": -180,
          "date": "2024-01-01"},
@@ -27,16 +27,18 @@ def _write_minimal_csv(path: Path) -> Path:
     return path
 
 
-def test_load_master_csv_drops_rows_with_missing_odds(tmp_path: Path):
-    csv = _write_minimal_csv(tmp_path / "ufc-master.csv")
+# Load master csv drops rows with missing odds.
+def test_master_missing_odds(tmp_path: Path):
+    csv = _write_odds_csv(tmp_path / "ufc-master.csv")
     df = load_master_csv(csv)
     # 3 input rows, 1 missing both odds -> 2 rows kept.
     assert len(df) == 2
     assert {"R_fighter", "B_fighter", "R_odds", "B_odds", "date", "pair_key"}.issubset(df.columns)
 
 
-def test_build_odds_lines_matches_canonical_pair_and_date(tmp_path: Path):
-    csv = _write_minimal_csv(tmp_path / "ufc-master.csv")
+# Build odds lines matches canonical pair and date.
+def test_odds_lines_pair_date(tmp_path: Path):
+    csv = _write_odds_csv(tmp_path / "ufc-master.csv")
     md = load_master_csv(csv)
     cf = pd.DataFrame([
         {"fight_url": "u/1", "event_date": "2024-01-01", "event_name": "E1",
@@ -57,7 +59,8 @@ def test_build_odds_lines_matches_canonical_pair_and_date(tmp_path: Path):
     assert row["decimal_odds_a"] == pytest.approx(2.5, rel=1e-6)
 
 
-def test_merge_with_existing_prefers_new_rows(tmp_path: Path):
+# Merge with existing prefers new rows.
+def test_merge_prefers_new(tmp_path: Path):
     new_rows = pd.DataFrame([{
         "fight_url": "u/1", "event_date": pd.Timestamp("2024-01-01"),
         "event_name": "E1", "fighter_a": "Alice", "fighter_b": "Bob",

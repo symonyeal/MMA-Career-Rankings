@@ -39,7 +39,8 @@ def _stage(tmp_path, source, rows):
     pd.DataFrame(rows).to_parquet(tmp_path / SCOPE_ARTIFACT[source], index=False)
 
 
-def test_scope_spec_parses_and_refuses_nonsense():
+# Scope spec parses and refuses nonsense.
+def test_scope_spec_parses():
     assert scope_sources(UFC_ONLY) == ()
     assert scope_sources("majors") == ("majors",)
     # Order is source authority, never the order the caller wrote, so a scope
@@ -58,7 +59,8 @@ def test_scope_spec_parses_and_refuses_nonsense():
         scope_sources("majors,majors")
 
 
-def test_missing_artifact_raises_and_names_the_fix(tmp_path):
+# Missing artifact raises and names the fix.
+def test_missing_artifact_raises(tmp_path):
     """A scope that cannot be satisfied must not fall back to UFC-only.
 
     That fallback is how "cross-org makes no difference" became a believed
@@ -74,7 +76,8 @@ def test_missing_artifact_raises_and_names_the_fix(tmp_path):
         merge_scope(ufc, tmp_path, scope="fightmatrix")
 
 
-def test_ufc_scope_says_what_it_declined(tmp_path, capsys):
+# Ufc scope says what it declined.
+def test_ufc_scope_declines(tmp_path, capsys):
     ufc = pd.DataFrame([_bout("ufc/1", "Alice Ace", "Bob Bee", "2024-01-01", org="UFC")])
     _stage(tmp_path, "majors", [_bout("s/1", "Carl Cee", "Dan Dee", "2005-01-01")])
 
@@ -84,7 +87,8 @@ def test_ufc_scope_says_what_it_declined(tmp_path, capsys):
     assert "not admitted" in capsys.readouterr().out
 
 
-def test_combined_scope_merges_each_named_corpus(tmp_path):
+# Combined scope merges each named corpus.
+def test_combined_scope(tmp_path):
     ufc = pd.DataFrame([_bout("ufc/1", "Alice Ace", "Bob Bee", "2024-01-01", org="UFC")])
     _stage(tmp_path, "majors", [_bout("s/1", "Carl Cee", "Dan Dee", "2005-01-01")])
     _stage(tmp_path, "pre_unified",
@@ -95,7 +99,8 @@ def test_combined_scope_merges_each_named_corpus(tmp_path):
     assert set(merged["fight_url"]) == {"ufc/1", "s/1", "u/0"}
 
 
-def test_pre_unified_rows_survive_the_ufc_org_check(tmp_path):
+# Pre unified rows survive the ufc org check.
+def test_pre_unified_org(tmp_path):
     """They are UFC bouts by definition, separated by date, not promotion."""
     ufc = pd.DataFrame([_bout("ufc/1", "Alice Ace", "Bob Bee", "2024-01-01", org="UFC")])
     pre = pd.DataFrame([_bout("u/0", "Eve Eff", "Fay Gee", "1996-02-02", org="UFC")])
@@ -109,7 +114,8 @@ def test_pre_unified_rows_survive_the_ufc_org_check(tmp_path):
         scope_guard(pre, ufc, source="majors")
 
 
-def test_guard_accepts_an_empty_prior_table():
+# Guard accepts an empty prior table.
+def test_guard_empty_prior():
     prior = pd.DataFrame(columns=["event_date", "fighter_a", "fighter_b"])
     rows = pd.DataFrame([_bout("s/1", "Carl Cee", "Dan Dee", "2005-01-01")])
 
@@ -119,7 +125,8 @@ def test_guard_accepts_an_empty_prior_table():
     assert dropped == {}
 
 
-def test_guard_collapses_a_canonical_ufc_copy_with_one_day_source_drift():
+# Guard collapses a canonical ufc copy with one day source drift.
+def test_guard_one_day_copy():
     """The same international UFC card must update the rating only once."""
     ufc = pd.DataFrame([
         _bout(
@@ -151,7 +158,8 @@ def test_guard_collapses_a_canonical_ufc_copy_with_one_day_source_drift():
     assert dropped == {"canonical_date_drift": 1}
 
 
-def test_guard_collapses_a_one_day_draw_copy():
+# Guard collapses a one day draw copy.
+def test_guard_draw_copy():
     ufc_row = _bout(
         "ufc/draw",
         "Mark Hunt",
@@ -186,7 +194,8 @@ def test_guard_collapses_a_one_day_draw_copy():
     assert dropped == {"canonical_date_drift": 1}
 
 
-def test_guard_does_not_expand_the_observed_drift_to_two_days():
+# Guard does not expand the observed drift to two days.
+def test_guard_drift_bound():
     ufc = pd.DataFrame([
         _bout(
             "ufc/1",
@@ -213,7 +222,8 @@ def test_guard_does_not_expand_the_observed_drift_to_two_days():
     assert dropped == {}
 
 
-def test_guard_preserves_an_ambiguous_one_day_match():
+# Guard preserves an ambiguous one day match.
+def test_ambiguous_day_match():
     """Proximity alone cannot choose between two same-result canonical bouts."""
     ufc = pd.DataFrame([
         _bout(
@@ -251,7 +261,8 @@ def test_guard_preserves_an_ambiguous_one_day_match():
     assert dropped == {}
 
 
-def test_guard_preserves_distinct_consecutive_day_tournament_rematches():
+# Guard preserves distinct consecutive day tournament rematches.
+def test_consecutive_rematches():
     """Pair/date proximity cannot erase two sourced tournament sessions."""
     prior = pd.DataFrame(columns=["event_date", "fighter_a", "fighter_b", "source"])
     rows = pd.DataFrame([
@@ -282,7 +293,8 @@ def test_guard_preserves_distinct_consecutive_day_tournament_rematches():
     assert dropped == {}
 
 
-def test_canonical_ufc_ids_preserve_a_no_contest_and_same_night_rematch():
+# Canonical ufc ids preserve a no contest and same night rematch.
+def test_ufc_ids_rematch():
     """Sakuraba beat Silveira at UFC Japan 1997 in a same-night rematch.
 
     Their first bout that night was overturned. The pair and date are the same,
@@ -320,7 +332,8 @@ def test_canonical_ufc_ids_preserve_a_no_contest_and_same_night_rematch():
     ],
     ids=["accent", "alias"],
 )
-def test_agreeing_winners_use_the_bout_fingerprint_identity(canonical, variant):
+# Agreeing winners use the bout fingerprint identity.
+def test_agreeing_winners(canonical, variant):
     ufc = pd.DataFrame([_bout("ufc/1", "Alice Ace", "Bob Bee", "2024-01-01", org="UFC")])
     rows = pd.DataFrame([
         _bout("s/1", canonical, "Opponent One", "2019-08-24", winner=canonical),
@@ -333,7 +346,8 @@ def test_agreeing_winners_use_the_bout_fingerprint_identity(canonical, variant):
     assert dropped == {"repeated_in_source_table": 1}
 
 
-def test_opposite_winners_drop_the_whole_bout():
+# Opposite winners drop the whole bout.
+def test_opposite_winners_drop():
     ufc = pd.DataFrame([_bout("ufc/1", "Alice Ace", "Bob Bee", "2024-01-01", org="UFC")])
     rows = pd.DataFrame([
         _bout("s/1", "Ricardo Pandora", "Ronaldo Cavalheiro", "2026-03-01",

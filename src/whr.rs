@@ -547,8 +547,9 @@ pub fn run(rated: &[Bout], births: &HashMap<String, Day>) -> Whr {
 mod tests {
     use super::*;
 
+    /// Admitted outcomes have explicit whr evidence.
     #[test]
-    fn admitted_outcomes_have_explicit_whr_evidence() {
+    fn whr_outcomes() {
         for (outcome, expected) in [
             (Outcome::Win(Corner::A), [0.9, 0.1]),
             (Outcome::Win(Corner::B), [0.1, 0.9]),
@@ -563,9 +564,10 @@ mod tests {
         }
     }
 
+    /// Rejects backward appearance paths.
     #[test]
     #[should_panic(expected = "WHR bouts must be ordered")]
-    fn rejects_backward_appearance_paths() {
+    fn backward_paths() {
         let b =
             |day| Bout::new("Alice".into(), "Bob".into(), day, Outcome::Draw, f64::NAN).unwrap();
         Graph::new(&[b(2), b(1)], &HashMap::new(), true);
@@ -613,8 +615,9 @@ mod tests {
         (bouts, truth)
     }
 
+    /// Fit converges at published passes.
     #[test]
-    fn fit_converges_at_published_passes() {
+    fn fit_converges() {
         let (bouts, _) = synthetic();
         let g = Graph::new(&bouts, &HashMap::new(), false);
         let p = Settings::default();
@@ -644,8 +647,9 @@ mod tests {
         );
     }
 
+    // Fit recovers simulated strengths.
     #[test]
-    fn fit_recovers_simulated_strengths() {
+    fn simulated_strengths() {
         let (bouts, truth) = synthetic();
         let g = Graph::new(&bouts, &HashMap::new(), false);
         let (r, _, _) = g.fit_traced(&Settings::default(), false);

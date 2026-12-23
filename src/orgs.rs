@@ -213,7 +213,7 @@ mod tests {
 
     /// `tests/fixtures/rule_parity.json` is also asserted by `tests/test_rule_parity.py`.
     #[test]
-    fn organization_rules_match_the_python_staging() {
+    fn organization() {
         let rules = Rules::load(Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap();
         for c in crate::names::parity_cases()["orgs"].as_array().unwrap() {
             let when = c[1].as_str().map(|d| parse_day(d).unwrap() as f64);
@@ -224,8 +224,9 @@ mod tests {
         }
     }
 
+    /// A missing rules file is named.
     #[test]
-    fn a_missing_rules_file_is_named() {
+    fn missing_file() {
         let e = Rules::load(Path::new("no/such/root")).err().unwrap();
         assert!(e.0.contains("organization_normalization.csv"), "{e}");
     }

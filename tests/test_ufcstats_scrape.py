@@ -84,12 +84,14 @@ FIGHTER_HTML = """<html><body>
 </body></html>"""
 
 
-def test_is_challenge_detects_wall():
+# Is challenge detects wall.
+def test_challenge():
     assert is_challenge(CHALLENGE_HTML)
     assert not is_challenge("<html><body>real page</body></html>")
 
 
-def test_solve_pow_finds_valid_nonce():
+# Solve pow finds valid nonce.
+def test_solve_pow():
     n = solve_pow("abc123", 2)
     assert hashlib.sha256(f"abc123:{n}".encode()).hexdigest().startswith("00")
     # smallest solution: nothing below n satisfies it
@@ -97,7 +99,8 @@ def test_solve_pow_finds_valid_nonce():
                for i in range(n))
 
 
-def test_parse_event_page():
+# Parse event page.
+def test_event_page():
     meta, links = parse_event_page(EVENT_HTML)
     assert meta["EVENT"] == "UFC Test: A vs. B"
     assert meta["DATE"] == "June 20, 2026"
@@ -106,7 +109,8 @@ def test_parse_event_page():
                      "http://ufcstats.com/fight-details/f2"]
 
 
-def test_parse_fight_page_result_and_stats():
+# Parse fight page result and stats.
+def test_fight_page():
     parsed = parse_fight_page(FIGHT_HTML, "UFC Test: A vs. B")
     res = parsed["result"]
     assert res["BOUT"] == "Jon Jones vs. Foe Bar"
@@ -137,7 +141,8 @@ def test_parse_fight_page_result_and_stats():
     ]
 
 
-def test_parse_fighter_page():
+# Parse fighter page.
+def test_fighter_page():
     fdet, tott = parse_fighter_page(FIGHTER_HTML)
     assert fdet == {"FIRST": "Jon", "LAST": "Jones", "NICKNAME": "Bones"}
     assert tott["FIGHTER"] == "Jon Jones"
@@ -148,7 +153,8 @@ def test_parse_fighter_page():
     assert tott["DOB"] == "Jul 19, 1987"
 
 
-def test_append_preserves_history_and_dedupes():
+# Append preserves history and dedupes.
+def test_append_history():
     old = pd.DataFrame({"URL": ["u1", "u2"], "EVENT": ["E1", "E2"]})
     new_rows = [
         {"URL": "u2", "EVENT": "E2-dup"},   # already present -> dropped

@@ -7,7 +7,8 @@ import pytest
 from loaders.pre_unified import load_pre_unified_fights, stage_pre_unified_scope
 
 
-def test_pre_unified_scope_recovers_the_dropped_bouts(tmp_path):
+# Pre unified scope recovers the dropped bouts.
+def test_pre_unified(tmp_path):
     pd.DataFrame([
         {"fight_url": "u/1", "event_date": "1997-12-21", "event_name": "UFC Japan",
          "fighter_a": "Alice Ace", "fighter_b": "Bob Bee", "winner": "Alice Ace",
@@ -38,7 +39,8 @@ def test_pre_unified_scope_recovers_the_dropped_bouts(tmp_path):
     assert (pre["org_weight"] == 1.0).all()
 
 
-def test_pre_unified_scope_refuses_an_empty_recovery(tmp_path):
+# Pre unified scope refuses an empty recovery.
+def test_empty_recovery(tmp_path):
     pd.DataFrame([
         {"fight_url": "u/3", "event_date": "2019-01-01", "event_name": "UFC 999",
          "fighter_a": "Eve Eff", "fighter_b": "Fay Gee", "winner": None,

@@ -175,8 +175,9 @@ mod tests {
         }
     }
 
+    /// A tie names the fighter.
     #[test]
-    fn a_tie_names_the_fighter() {
+    fn tie_error() {
         let (a, b) = (resume("Lightweight", 5.0), resume("Welterweight", 5.0));
         let key = |r: &Resume| (r.eff, r.recency);
         let e = best("Jane Doe", &[&a, &b], &key).unwrap_err();

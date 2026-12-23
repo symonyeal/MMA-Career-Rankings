@@ -99,8 +99,9 @@ pub fn splice(t: &str, start: &str, value: &str) -> Result<String, String> {
 mod tests {
     use super::*;
 
+    // Hyphens break between letters only.
     #[test]
-    fn hyphens_break_between_letters_only() {
+    fn letter_hyphens() {
         let k = chunks("St-Pierre's 60th-best 83-point");
         assert_eq!(
             k,
@@ -108,8 +109,9 @@ mod tests {
         );
     }
 
+    /// Published paragraph round trips.
     #[test]
-    fn published_paragraph_round_trips() {
+    fn paragraph_fill() {
         let p = "**The score is a points total, not a ratio.** Jon Jones's 1,814 against Georges\n\
 St-Pierre's 1,564 does not mean Jones was 16% better. It means his three parts\n\
 add up to more points: title 617 against 482, résumé 812 against 777, skill 385\n\

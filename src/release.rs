@@ -549,8 +549,9 @@ mod tests {
         root
     }
 
+    // Failed projection preserves old generation and removes new files.
     #[test]
-    fn failed_projection_preserves_old_generation_and_removes_new_files() {
+    fn projection_rollback() {
         for fail in 0..=3 {
             let root = fixture();
             fs::write(root.join("a"), b"old-a").unwrap();
@@ -579,8 +580,9 @@ mod tests {
         }
     }
 
+    // Only the accepted and previous generations are kept.
     #[test]
-    fn only_the_accepted_and_previous_generations_are_kept() {
+    fn generation_retention() {
         let root = fixture();
         let writer = Writer::new(&root).unwrap();
         let mut ids = vec![];
@@ -597,8 +599,9 @@ mod tests {
         assert!(writer.store.join(&ids[2]).exists());
     }
 
+    /// Interrupted projection is recovered by next exclusive writer.
     #[test]
-    fn interrupted_projection_is_recovered_by_next_exclusive_writer() {
+    fn interrupted_write() {
         let root = fixture();
         let writer = Writer::new(&root).unwrap();
         let (id, _) = writer.generation().unwrap();
@@ -618,8 +621,9 @@ mod tests {
         assert!(!writer.store.join("pending.json").exists());
     }
 
+    // One writer accepts complete generation.
     #[test]
-    fn one_writer_accepts_complete_generation() {
+    fn complete_generation() {
         let root = fixture();
         let writer = Writer::new(&root).unwrap();
         assert!(Writer::new(&root).is_err());
@@ -637,8 +641,9 @@ mod tests {
         assert!(Writer::new(&root).is_ok());
     }
 
+    /// Snapshot root requires the declared layout.
     #[test]
-    fn snapshot_root_requires_the_declared_layout() {
+    fn snapshot_root() {
         let root = fixture();
         let snapshot = root.join("data/snapshots/2026-10-24");
         fs::create_dir_all(&snapshot).unwrap();
@@ -646,8 +651,9 @@ mod tests {
         assert!(root_of(&root).is_err());
     }
 
+    /// Site stamp preserves model acceptance and detects concurrent edits.
     #[test]
-    fn site_stamp_preserves_model_acceptance_and_detects_concurrent_edits() {
+    fn stamp_edits() {
         let root = fixture();
         fs::create_dir_all(root.join("site")).unwrap();
         fs::write(root.join("site/index.html"), b"old").unwrap();
@@ -676,8 +682,9 @@ mod tests {
         assert_eq!(fs::read(accepted).unwrap(), original);
     }
 
+    /// Authored receipt rejects document edits and added assets.
     #[test]
-    fn authored_receipt_rejects_document_edits_and_added_assets() {
+    fn receipt_edits() {
         let root = fixture();
         fs::create_dir_all(root.join("site")).unwrap();
         for p in ["site/index.html", "README.md", "RANKINGS.md"] {
@@ -691,8 +698,9 @@ mod tests {
         assert!(receipt.check(&root).is_err());
     }
 
+    // A missing producer cannot reuse a previous snapshot output.
     #[test]
-    fn a_missing_producer_cannot_reuse_a_previous_snapshot_output() {
+    fn stale_snapshot() {
         let root = fixture();
         let snapshot = root.join("data/snapshots/2026-10-24");
         fs::create_dir_all(&snapshot).unwrap();

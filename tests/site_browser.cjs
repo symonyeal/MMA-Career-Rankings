@@ -27,7 +27,8 @@ async function open(viewport = { width: 1440, height: 1000 }) {
   return page;
 }
 
-test('changes use published roster ranks and disappear for class positions', async () => {
+// Changes use published roster ranks and disappear for class positions.
+test('rank changes', async () => {
   const page = await open();
   try {
     for (const g of ['M', 'F']) {
@@ -56,7 +57,8 @@ test('changes use published roster ranks and disappear for class positions', asy
   } finally { await page.close(); }
 });
 
-test('phone layout keeps content within the viewport', async () => {
+// Phone layout keeps content within the viewport.
+test('phone layout', async () => {
   const page = await open({ width: 390, height: 844 });
   try {
     for (const id of ['rankings', 'anatomy', 'fighters', 'upsets', 'divisions', 'age', 'checks']) {
@@ -68,7 +70,8 @@ test('phone layout keeps content within the viewport', async () => {
   } finally { await page.close(); }
 });
 
-test('resizing and dark mode keep charts within their panels', async () => {
+// Resizing and dark mode keep charts within their panels.
+test('chart resizing', async () => {
   const page = await open();
   try {
     await page.locator('#anatomy').scrollIntoViewIfNeeded();
@@ -87,7 +90,8 @@ test('resizing and dark mode keep charts within their panels', async () => {
   } finally { await page.close(); }
 });
 
-test('phone filters start compact and expand on request', async () => {
+// Phone filters start compact and expand on request.
+test('phone filters', async () => {
   const page = await open({ width: 390, height: 844 });
   try {
     assert.equal(await page.locator('.filter-panel').getAttribute('open'), null);
@@ -99,7 +103,8 @@ test('phone filters start compact and expand on request', async () => {
   } finally { await page.close(); }
 });
 
-test('search preserves a fighter’s position within a weight class', async () => {
+// Search preserves a fighter’s position within a weight class.
+test('search', async () => {
   const page = await open();
   try {
     await page.locator('#c-view [data-v="prime"]').click();
@@ -113,7 +118,8 @@ test('search preserves a fighter’s position within a weight class', async () =
   } finally { await page.close(); }
 });
 
-test('the weight-class filter beside the views restricts every board to that career class', async () => {
+// The weight-class filter beside the views restricts every board to that career class.
+test('weight class filter', async () => {
   const page = await open();
   try {
     await page.locator('#c-class').selectOption('Welterweight');
@@ -129,7 +135,8 @@ test('the weight-class filter beside the views restricts every board to that car
   } finally { await page.close(); }
 });
 
-test('weight-class toggles work with a keyboard and expose their state', async () => {
+// Weight-class toggles work with a keyboard and expose their state.
+test('keyboard toggles', async () => {
   const page = await open();
   try {
     const toggle = page.locator('#dv-chips button').first();
@@ -142,7 +149,8 @@ test('weight-class toggles work with a keyboard and expose their state', async (
   } finally { await page.close(); }
 });
 
-test('all analysis sections render, filters and comparisons remain usable', async () => {
+// All analysis sections render, filters and comparisons remain usable.
+test('analysis filters', async () => {
   const page = await open();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));

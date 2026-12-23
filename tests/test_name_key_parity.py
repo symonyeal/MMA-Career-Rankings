@@ -49,9 +49,10 @@ def ref_fingerprint(frame):
     return dates + "::" + pd.Series(pairs, index=frame.index)
 
 
+# Key equals reference cold and warm.
 @pytest.mark.parametrize("compact", [False, True])
 @pytest.mark.parametrize("aliases", [False, True])
-def test_key_equals_reference_cold_and_warm(compact, aliases):
+def test_name_key_reference(compact, aliases):
     for d in ph.M_NK:
         d.clear()
     for _ in range(2):  # second pass is served from the memo
@@ -61,7 +62,8 @@ def test_key_equals_reference_cold_and_warm(compact, aliases):
             assert got == want and type(got) is type(want) is str, (n, got, want)
 
 
-def test_memo_follows_a_replaced_alias_map(monkeypatch):
+# Memo follows a replaced alias map.
+def test_memo_alias_map(monkeypatch):
     assert ph.normalize_name_key("Zed Alpha") == "zed alpha"
     monkeypatch.setattr(ph, "_load_alias_map", lambda: {"zed alpha": "zed beta"})
     assert ph.normalize_name_key("Zed Alpha") == "zed beta"
@@ -70,7 +72,8 @@ def test_memo_follows_a_replaced_alias_map(monkeypatch):
     assert ph.normalize_name_key("Zed Alpha") == "zed alpha"
 
 
-def test_compact_name_keys_maps_missing_to_empty():
+# Compact name keys maps missing to empty.
+def test_compact_missing_keys():
     s = pd.Series(["José  Aldo", None, "o'malley", np.nan, "José  Aldo", ""])
     assert ph.compact_name_keys(s) == [ref_key(v, compact=True) for v in s]
     assert ph.compact_name_keys(s.astype(object)) == ph.compact_name_keys(s)
@@ -93,8 +96,9 @@ def frames():
                         "fighter_b": pd.Series([], dtype=str)})
 
 
+# Fingerprint equals reference.
 @pytest.mark.parametrize("k", range(6))
-def test_fingerprint_equals_reference(k):
+def test_reference_fingerprint(k):
     f = list(frames())[k]
     if f.empty:  # pandas < 3.1 raises TypeError on str + empty object column; 3.1 returns an empty str Series
         try:

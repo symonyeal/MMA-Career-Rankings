@@ -4,7 +4,8 @@ from __future__ import annotations
 from project_helpers import normalize_name_key
 
 
-def test_alias_collapses_known_pair():
+# Alias collapses known pair.
+def test_alias():
     # "Francisco Figueredo" is the alias of "Francisco Figueiredo" in
     # the staged tiger-millionaire fighter_aliases.csv.
     alias_key = normalize_name_key("Francisco Figueredo")
@@ -12,23 +13,27 @@ def test_alias_collapses_known_pair():
     assert alias_key == canonical_key
 
 
-def test_alias_disabled_when_requested():
+# Alias disabled when requested.
+def test_disabled_alias():
     alias_key = normalize_name_key("Francisco Figueredo", apply_aliases=False)
     canonical_key = normalize_name_key("Francisco Figueiredo", apply_aliases=False)
     assert alias_key != canonical_key
 
 
-def test_unknown_name_passes_through():
+# Unknown name passes through.
+def test_unknown_name():
     assert normalize_name_key("Israel Adesanya") == "israel adesanya"
     assert normalize_name_key("  Israel Adesanya  ") == "israel adesanya"
 
 
-def test_a_sherdog_disambiguation_suffix_is_not_part_of_a_bout_identity():
+# A sherdog disambiguation suffix is not part of a bout identity.
+def test_sherdog_suffix():
     assert normalize_name_key("Bruno Silva (sherdog:118601)") == "bruno silva"
     assert normalize_name_key(
         "Bruno Silva (sherdog:118601)", compact=True
     ) == "brunosilva"
 
 
-def test_a_project_owned_global_alias_joins_canonical_name_drift():
+# A project owned global alias joins canonical name drift.
+def test_global_alias():
     assert normalize_name_key("Patricio Pitbull") == normalize_name_key("Patricio Freire")

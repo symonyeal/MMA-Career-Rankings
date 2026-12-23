@@ -52,7 +52,8 @@ def _regional_bouts(name: str, count: int) -> pd.DataFrame:
     ])
 
 
-def test_asymmetric_coverage_is_reported_and_fails_the_gate():
+# Asymmetric coverage is reported and fails the gate.
+def test_asymmetric_coverage():
     canonical = _ufc_bouts(["Covered", "Truncated"])
     corpus = pd.concat([canonical, _regional_bouts("Covered", 12)], ignore_index=True)
 
@@ -75,7 +76,8 @@ def test_asymmetric_coverage_is_reported_and_fails_the_gate():
     assert not is_coverage_symmetric(summary)
 
 
-def test_symmetric_coverage_passes_the_gate():
+# Symmetric coverage passes the gate.
+def test_symmetric_coverage():
     canonical = _ufc_bouts(["Covered", "AlsoCovered"])
     corpus = pd.concat(
         [canonical, _regional_bouts("Covered", 12), _regional_bouts("AlsoCovered", 9)],
@@ -95,7 +97,8 @@ def test_symmetric_coverage_passes_the_gate():
     assert is_coverage_symmetric(summary)
 
 
-def test_fighters_below_the_ufc_floor_do_not_decide_the_gate():
+# Fighters below the ufc floor do not decide the gate.
+def test_ufc_floor():
     canonical = pd.concat(
         [_ufc_bouts(["Ranked"], per_fighter=5), _ufc_bouts(["Debutant"], per_fighter=1)],
         ignore_index=True,
@@ -112,7 +115,8 @@ def test_fighters_below_the_ufc_floor_do_not_decide_the_gate():
     assert is_coverage_symmetric(summary)
 
 
-def test_a_source_id_conflict_fails_even_below_the_career_floor():
+# A source id conflict fails even below the career floor.
+def test_id_conflict():
     canonical = _ufc_bouts(["Split fragment"], per_fighter=1)
     rows = coverage_rows(
         canonical,
@@ -127,7 +131,8 @@ def test_a_source_id_conflict_fails_even_below_the_career_floor():
     assert not is_coverage_symmetric(summary)
 
 
-def test_crawl_staging_identity_parity():
+# Crawl staging identity parity.
+def test_crawl_parity():
     C = pd.DataFrame([
         {"fighter_a": "Joseph Duffy", "fighter_b": "Dustin Poirier",
          "event_date": "2016-01-02"},
@@ -152,7 +157,8 @@ def test_crawl_staging_identity_parity():
     assert "Joseph Duffy" not in set(R["fighter"])
 
 
-def test_missing_extension_reports_no_careers_merged_rather_than_raising():
+# Missing extension reports no careers merged rather than raising.
+def test_missing_extension():
     canonical = _ufc_bouts(["Covered"])
     rows = coverage_rows(canonical, canonical)
     assert not rows["whole_career_merged"].any()
@@ -162,7 +168,8 @@ def test_missing_extension_reports_no_careers_merged_rather_than_raising():
     assert not is_coverage_symmetric(summary)
 
 
-def test_cached_page_ids_reads_the_shared_store(tmp_path):
+# Cached page ids reads the shared store.
+def test_cached_page_ids(tmp_path):
     cache = open_cache(tmp_path)
     cache.put("fighters", "17", "fighter page")
     cache.put("events", "23", "event page")
@@ -171,7 +178,8 @@ def test_cached_page_ids_reads_the_shared_store(tmp_path):
     assert cached_page_ids(tmp_path) == {"17"}
 
 
-def test_manifest_covers_a_page_with_only_duplicate_rows(tmp_path):
+# Manifest covers a page with only duplicate rows.
+def test_duplicate_rows(tmp_path):
     event_bouts = pd.DataFrame(
         {"fighter_a_id": ["17"], "source": ["event_page"]}
     )
@@ -182,7 +190,8 @@ def test_manifest_covers_a_page_with_only_duplicate_rows(tmp_path):
     assert incorporated_page_ids(tmp_path, event_bouts) == {"17"}
 
 
-def test_majors_rating_requires_a_passing_coverage_audit(tmp_path):
+# Majors rating requires a passing coverage audit.
+def test_majors_audit(tmp_path):
     with pytest.raises(ValueError, match="requires a career-coverage audit"):
         require_coverage(tmp_path, "majors")
 
@@ -203,7 +212,8 @@ def test_majors_rating_requires_a_passing_coverage_audit(tmp_path):
     assert require_coverage(tmp_path, "ufc")["symmetric"] is False
 
 
-def test_legacy_page_only_audit_cannot_certify_a_majors_run(tmp_path):
+# Legacy page only audit cannot certify a majors run.
+def test_legacy_audit(tmp_path):
     pd.DataFrame(
         {
             "fighter": ["Cached"],

@@ -79,8 +79,9 @@ impl History {
 mod tests {
     use super::*;
 
+    /// Era updates preserve index and strictly prior lookup.
     #[test]
-    fn era_updates_preserve_index_and_strictly_prior_lookup() {
+    fn era_lookup() {
         let row = |f: &str, day, mu| Row {
             fighter: f.into(),
             day,

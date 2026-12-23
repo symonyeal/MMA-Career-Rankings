@@ -7,7 +7,8 @@ from loaders.fightmatrix_profiles import parse_profile_html
 from loaders.sherdog_loader import org_from_event
 
 
-def test_datalab_local_checkout_loads_all_bouts():
+# Datalab local checkout loads all bouts.
+def test_datalab_bouts():
     if not DEFAULT_DATALAB_DIR.exists():
         pytest.skip(f"UFC-DataLab checkout not present: {DEFAULT_DATALAB_DIR}")
 
@@ -18,12 +19,14 @@ def test_datalab_local_checkout_loads_all_bouts():
     assert df["event_date"].notna().any()
 
 
-def test_org_classifier_recognizes_ufc_case_insensitively():
+# Org classifier recognizes ufc case insensitively.
+def test_ufc_case():
     assert org_from_event("UFC Fight Night: Whittaker vs. Till") == "UFC"
     assert org_from_event("Pride FC 32") == "PRIDE"
 
 
-def test_fightmatrix_rankings_parser_extracts_profile_links():
+# Fightmatrix rankings parser extracts profile links.
+def test_ranking_links():
     html = """
     <table class="tblRank">
       <tr><th>Rank</th><th>Fighter</th><th>Record</th><th>Points</th></tr>
@@ -55,7 +58,8 @@ def test_fightmatrix_rankings_parser_extracts_profile_links():
     assert df.loc[0, "last_five_results"] == "W|W|W|W|W"
 
 
-def test_fightmatrix_all_time_parser_uses_same_stable_schema():
+# Fightmatrix all time parser uses same stable schema.
+def test_all_time():
     html = """
     <table class="tblRank">
       <tr><th>Rank</th><th>Fighter</th><th>Record</th><th>Points</th></tr>
@@ -76,7 +80,8 @@ def test_fightmatrix_all_time_parser_uses_same_stable_schema():
     assert df.loc[0, "points"] == 38570
 
 
-def test_fightmatrix_profile_parser_extracts_metadata_and_complete_bout():
+# Fightmatrix profile parser extracts metadata and complete bout.
+def test_profile_metadata():
     html = """
     <h1>Georges St. Pierre</h1>
     <div>Issue Date: 8/09/2026 (Official Release: #1036)</div>
