@@ -23,7 +23,7 @@ import pandas as pd
 
 
 
-from loaders.fightmatrix_organizations import normalize_organization
+from project_helpers import organization
 from loaders.page_cache import open_cache
 from loaders.sherdog_org_loader import (
     DEFAULT_CACHE_DIR,
@@ -91,7 +91,7 @@ def _fetch_priority(usable: pd.DataFrame) -> pd.DataFrame:
         events["event_name"].fillna("").str.split(r"\s*[-:]\s*", regex=True, n=1).str[0].str.strip()
     )
     named = {
-        name: normalize_organization(name)["canonical_organization"] != "Unknown"
+        name: organization(name) != "Unknown"
         for name in family.unique()
     }
     events["priority"] = (~_present(events["org"]) & family.map(named)).astype(int)

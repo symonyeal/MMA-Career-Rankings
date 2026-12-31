@@ -1,7 +1,5 @@
-"""The memoized name keys and the vectorized fingerprint must equal the original row-by-row code bit for bit."""
+"""Name keys through the Rust rules, and the vectorized fingerprint against the row-by-row one."""
 from __future__ import annotations
-
-import unicodedata
 
 import numpy as np
 import pandas as pd
@@ -9,35 +7,26 @@ import pytest
 
 import project_helpers as ph
 
-# ref_* : the pre-memo implementations, kept verbatim as the reference the fast paths are held to
+# ref_fingerprint : the row-by-row fingerprint the vectorized one is held to
 
 NAMES = [
-    "Jon Jones", "  JON   JONES ", "José Aldo", "JOSÉ ALDO", "Jose Aldo", "Sean O’Malley", "O'Malley",
-    "T.J. Dillashaw", "TJ Dillashaw", "Francisco Figueredo", "Francisco Figueiredo", "Patricio Pitbull",
-    "Bruno Silva (sherdog:118601)", "Bruno Silva (SHERDOG:5) ", "(sherdog:1)", "x (sherdog:12", "ﬁ ligature",
-    "ｆｕｌｌｗｉｄｔｈ", "İstanbul", "ß straße", "٣٤", "²³", "名前 テスト", "___", "...", "\u200b", "e\u0301",
-    "A\u0301lvarez", "tab\tname", "\xa0nbsp\xa0", "", " ", None, float("nan"), pd.NA, 0, 1.5, [], np.str_("Jon Jones"),
+    "Jon Jones", "  JON   JONES ", "José Aldo", "Bruno Silva (sherdog:118601)", "ﬁ ligature", "ｆｕｌｌｗｉｄｔｈ",
+    "名前 テスト", "\u200b", "e\u0301", "tab\tname", "line\nbreak", "", " ", None, float("nan"), pd.NA, 0, 1.5, [],
+    np.str_("Jon Jones"),
 ]
 
 
-def ref_basic(name, *, compact=False):
-    if not isinstance(name, str):
-        return ""
-    text = unicodedata.normalize("NFKD", ph.RE_SID.sub("", name))
-    text = "".join(ch for ch in text if not unicodedata.combining(ch))
-    text = text.strip().lower()
-    if compact:
-        text = "".join(ch for ch in text if ch.isalnum())
-    return text
+def ref_key(name, *, compact=False):
+    return ph.normalize_name_key(name, compact=compact)
 
 
-def ref_key(name, *, compact=False, apply_aliases=True):
-    key = ref_basic(name, compact=False)
-    if apply_aliases and key:
-        key = ph._load_alias_map().get(key, key)
-    if compact:
-        key = "".join(ch for ch in key if ch.isalnum())
-    return key
+# Every value gets a str key; a non-string gets "".
+@pytest.mark.parametrize("compact", [False, True])
+def test_name_key_types(compact):
+    for n in NAMES:
+        k = ph.normalize_name_key(n, compact=compact)
+        assert type(k) is str and (k == "" or isinstance(n, str)), (n, k)
+    assert ph.normalize_name_key(np.str_("Jon Jones")) == ph.normalize_name_key("Jon Jones") == "jon jones"
 
 
 def ref_fingerprint(frame):
@@ -47,29 +36,6 @@ def ref_fingerprint(frame):
         for a, b in zip(frame["fighter_a"], frame["fighter_b"])
     ]
     return dates + "::" + pd.Series(pairs, index=frame.index)
-
-
-# Key equals reference cold and warm.
-@pytest.mark.parametrize("compact", [False, True])
-@pytest.mark.parametrize("aliases", [False, True])
-def test_name_key_reference(compact, aliases):
-    for d in ph.M_NK:
-        d.clear()
-    for _ in range(2):  # second pass is served from the memo
-        for n in NAMES:
-            got, want = ph.normalize_name_key(n, compact=compact, apply_aliases=aliases), ref_key(
-                n, compact=compact, apply_aliases=aliases)
-            assert got == want and type(got) is type(want) is str, (n, got, want)
-
-
-# Memo follows a replaced alias map.
-def test_memo_alias_map(monkeypatch):
-    assert ph.normalize_name_key("Zed Alpha") == "zed alpha"
-    monkeypatch.setattr(ph, "_load_alias_map", lambda: {"zed alpha": "zed beta"})
-    assert ph.normalize_name_key("Zed Alpha") == "zed beta"
-    assert ph.normalize_name_key("Zed Alpha", compact=True) == "zedbeta"
-    monkeypatch.undo()
-    assert ph.normalize_name_key("Zed Alpha") == "zed alpha"
 
 
 # Compact name keys maps missing to empty.

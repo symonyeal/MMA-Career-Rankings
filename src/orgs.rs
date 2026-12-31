@@ -211,7 +211,7 @@ impl Rules {
 mod tests {
     use super::*;
 
-    /// `tests/fixtures/rule_parity.json` is also asserted by `tests/test_rule_parity.py`.
+    /// Organisation cases of `tests/fixtures/rules.json`.
     #[test]
     fn organization() {
         let rules = Rules::load(Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap();

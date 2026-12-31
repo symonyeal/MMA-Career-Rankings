@@ -321,17 +321,18 @@ pub fn rated(prepared: &[Bout]) -> Vec<Bout> {
 }
 
 /// The details text confirms a failed drug test or illegal inhaler use.
-fn ped_text(details: &str) -> bool {
+pub fn ped_text(details: &str) -> bool {
     static RE: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
     RE.get_or_init(|| Regex::new(r"(?i)(?:failed\s+drug\s+test|illegal\s+inhaler\s+use)").unwrap())
         .is_match(details)
 }
 
-fn ped_fighter(x: &Bout) -> String {
+/// The fighter the details text names, or empty when neither or both score equally.
+pub fn ped_fighter(details: &str, a: &str, b: &str) -> String {
     let token = Regex::new(r"[A-Za-z']+").unwrap();
-    let lowered = x.details.to_lowercase();
+    let lowered = details.to_lowercase();
     let mut scored: Vec<(usize, &str)> = Vec::new();
-    for f in [&x.a, &x.b] {
+    for f in [a, b] {
         let tokens: Vec<String> = token
             .find_iter(f)
             .map(|m| m.as_str().to_lowercase())
@@ -373,7 +374,7 @@ fn flag_integrity(bouts: &mut [Bout], root: &Path, names: &Names) -> Result<(), 
     for x in bouts.iter_mut() {
         x.ped = ped_text(&x.details);
         if x.ped {
-            x.ped_fighter = ped_fighter(x);
+            x.ped_fighter = ped_fighter(&x.details, &x.a, &x.b);
             x.ped_source = "Greco details_text".into();
             x.ped_detail = x.details.clone();
         }
@@ -417,22 +418,14 @@ mod tests {
 
     /// `tests/fixtures/rule_parity.json` is also asserted by `tests/test_rule_parity.py`.
     #[test]
-    fn ped_parity() {
+    fn ped_cases() {
         let cases = crate::names::parity_cases();
         for c in cases["ped"].as_array().unwrap() {
             let [text, a, b, ped, fighter] = [0, 1, 2, 3, 4].map(|i| &c[i]);
-            let mut x = Bout::new(
-                a.as_str().unwrap().into(),
-                b.as_str().unwrap().into(),
-                0,
-                Outcome::Draw,
-                f64::NAN,
-            )
-            .unwrap();
-            x.details = text.as_str().unwrap().into();
-            assert_eq!(ped_text(&x.details), ped.as_bool().unwrap(), "{c}");
-            let got = if ped_text(&x.details) {
-                ped_fighter(&x)
+            let [text, a, b] = [text, a, b].map(|v| v.as_str().unwrap());
+            assert_eq!(ped_text(text), ped.as_bool().unwrap(), "{c}");
+            let got = if ped_text(text) {
+                ped_fighter(text, a, b)
             } else {
                 String::new()
             };

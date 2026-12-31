@@ -39,6 +39,7 @@ pub mod publish;
 pub mod pyjson;
 pub mod release;
 pub mod roster;
+pub mod rules;
 pub mod site;
 pub mod skill;
 pub mod stats;

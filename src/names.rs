@@ -81,10 +81,10 @@ impl Names {
     }
 }
 
-/// The cross-language rule cases, `tests/fixtures/rule_parity.json`.
+/// The rule cases, `tests/fixtures/rules.json`.
 #[cfg(test)]
 pub fn parity_cases() -> serde_json::Value {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/rule_parity.json");
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/rules.json");
     serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
 }
 
@@ -92,9 +92,9 @@ pub fn parity_cases() -> serde_json::Value {
 mod tests {
     use super::*;
 
-    /// Name keys match the python staging.
+    /// Name keys without aliases.
     #[test]
-    fn name_key_parity() {
+    fn name_keys() {
         let names = Names {
             alias: HashMap::new(),
         };

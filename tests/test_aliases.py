@@ -13,13 +13,6 @@ def test_alias():
     assert alias_key == canonical_key
 
 
-# Alias disabled when requested.
-def test_disabled_alias():
-    alias_key = normalize_name_key("Francisco Figueredo", apply_aliases=False)
-    canonical_key = normalize_name_key("Francisco Figueiredo", apply_aliases=False)
-    assert alias_key != canonical_key
-
-
 # Unknown name passes through.
 def test_unknown_name():
     assert normalize_name_key("Israel Adesanya") == "israel adesanya"

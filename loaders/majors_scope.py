@@ -64,7 +64,7 @@ from loaders.crossorg_identity import (
     resolve_by_bout_evidence,
     resolve_collisions,
 )
-from loaders.fightmatrix_organizations import normalize_organization
+from project_helpers import organization
 from loaders.page_cache import open_cache
 from loaders.sherdog_loader import classify_method
 
@@ -223,9 +223,9 @@ def to_canonical_fights(bouts: pd.DataFrame, identity: pd.DataFrame) -> pd.DataF
         )
         inferred = {}
         for event_id, event_name, event_date in events.itertuples(index=False, name=None):
-            match = normalize_organization(event_name, event_date)
-            if match["canonical_organization"] != "Unknown":
-                inferred[event_id] = match["canonical_organization"]
+            match = organization(event_name, event_date)
+            if match != "Unknown":
+                inferred[event_id] = match
         organizations.loc[missing_org] = joined.loc[missing_org, "event_id"].map(inferred)
         inferred_mask = missing_org & organizations.notna()
         org_evidence.loc[inferred_mask] = "event_name_rule"

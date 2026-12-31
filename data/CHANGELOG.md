@@ -1,5 +1,15 @@
 # Snapshot Changelog
 
+## 2026-12-31 - The model owns the name-key, organisation and PED rules
+
+The Python staging asks the Rust rules (`mma rules`, `src/rules.rs`) for name keys,
+canonical organisations and PED flags instead of keeping its own copies, so
+`loaders/fightmatrix_organizations.py`, the Python name-key code and PED rule, and
+the cross-language `tests/test_rule_parity.py` are gone. On every name, organisation
+label and date, and PED row in `data/snapshots/2026-12-21`, the answers equal the
+retired Python ones (59,184 names, 50,511 labels, 92,337 rows; compared both ways).
+No snapshot or published output changes.
+
 ## 2026-11-08 - Superseded snapshot folders removed from the tree
 
 `data/snapshots/2026-08-13` and `data/snapshots/2026-10-14` are no longer tracked. Their file

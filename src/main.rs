@@ -1,6 +1,7 @@
 //! `mma <snapshot>` rebuilds every published output from a staged snapshot;
 //! `mma heldout <snapshot>` runs the held-out test of the published WHR against its candidate;
-//! `mma stamp` points site/index.html at the current asset hashes.
+//! `mma stamp` points site/index.html at the current asset hashes;
+//! `mma rules` answers the Python staging's name-key, organisation and PED queries (src/rules.rs).
 //!
 //! The snapshot is `<root>/data/snapshots/<date>`, written by the Python staging. Text outputs use LF.
 
@@ -21,7 +22,8 @@ use mma_rankings::publish::Release;
 use mma_rankings::skill::Year;
 use mma_rankings::{
     age, appearances, audit, boards, bouts, classes, current, dominance, era, figures, forecast,
-    glicko, heldout, integrity, legacy, narrative, publish, release, roster, site, skill, whr,
+    glicko, heldout, integrity, legacy, narrative, publish, release, roster, rules, site, skill,
+    whr,
 };
 use serde_json::json;
 use sha2::{Digest, Sha256};
@@ -480,6 +482,11 @@ fn run() -> Result<(), Error> {
     let io = |e: std::io::Error| Error::at("mma", e);
     match a.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
         ["stamp"] => release::stamp(&std::env::current_dir().map_err(io)?, stamp).map_err(io),
+        ["rules"] => rules::serve(
+            &std::env::current_dir().map_err(io)?,
+            std::io::stdin().lock(),
+            std::io::stdout().lock(),
+        ),
         ["heldout", s] => {
             let s = Path::new(s);
             let root = release::root_of(s).map_err(io)?;
@@ -498,7 +505,7 @@ fn run() -> Result<(), Error> {
         [s] => release::build(Path::new(s), build).map_err(io),
         _ => Err(Error::at(
             "usage",
-            "mma <snapshot> | mma heldout <snapshot> | mma stamp",
+            "mma <snapshot> | mma heldout <snapshot> | mma stamp | mma rules",
         )),
     }
 }
