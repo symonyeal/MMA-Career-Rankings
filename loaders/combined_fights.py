@@ -36,7 +36,6 @@ from project_helpers import bout_fingerprint, date_range
 from loaders.scope import (
     DEFAULT_PUBLISHED_SCOPE,
     SCOPE_ARTIFACT,
-    SCOPE_MERGE_ORDER,
     bout_dedupe_key,
     canonical_date_drift_matches,
     merge_scope,
@@ -50,7 +49,6 @@ from loaders.scope import (
 COMBINED_FIGHTS_ARTIFACT = "combined_fights.parquet"
 COMBINED_FIGHTS_SUMMARY_ARTIFACT = "combined_fights_summary.json"
 AVAILABLE_IN_CORPORA = "available_in_corpora"
-CORPUS_PRECEDENCE = ("ufc", *SCOPE_MERGE_ORDER)
 
 
 def max_coverage_scope(snapshot_dir: Path) -> str:
@@ -202,26 +200,6 @@ def _tag_availability(
         for fingerprint in out["bout_fingerprint"].tolist()
     ]
     return out
-
-
-def _corpora_present(combined: pd.DataFrame) -> set[str]:
-    """Return artifact coverage, using full provenance when it is available."""
-    if AVAILABLE_IN_CORPORA in combined.columns:
-        present: set[str] = set()
-        for value in combined[AVAILABLE_IN_CORPORA].dropna().astype(str):
-            present.update(part.strip() for part in value.split(",") if part.strip())
-        return present
-    return set(combined.get("source_corpus", pd.Series(dtype=str)).dropna().astype(str).unique())
-
-
-def _legacy_selection_can_lose(present: set[str], wanted: set[str]) -> bool:
-    """Whether a legacy winner-only filter can hide a requested lower source."""
-    rank = {corpus: index for index, corpus in enumerate(CORPUS_PRECEDENCE)}
-    return any(
-        rank.get(winner, len(rank)) < rank.get(requested, len(rank))
-        for requested in wanted
-        for winner in present - wanted
-    )
 
 
 def combined_fights_summary(fights: pd.DataFrame, *, scope: str) -> dict[str, object]:

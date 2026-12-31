@@ -112,18 +112,6 @@ def staged_scope(snapshot_dir: Path) -> str:
     return ",".join(present) if present else UFC_ONLY
 
 
-def corpora_for_scope(scope: str) -> tuple[str, ...]:
-    """The ``source_corpus`` labels one scope spec admits.
-
-    :func:`scope_sources` names the non-UFC corpora a spec merges. The UFC table
-    is the base of every scope and is never staged as an extension, so it does
-    not appear there -- but it does appear in ``source_corpus``, which is what a
-    row filter has to match. This is the bridge between the two: given a scope
-    name, the exact set of corpus labels a row may carry.
-    """
-    return (UFC_ONLY, *scope_sources(scope))
-
-
 def _missing_artifact_error(snapshot_dir: Path, source: str, path: Path) -> Exception:
     near = sorted(
         p.name for p in snapshot_dir.glob("*.parquet")

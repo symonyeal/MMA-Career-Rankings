@@ -74,11 +74,19 @@ impl From<&serde_json::Value> for J {
 impl J {
     pub fn dump(&self) -> String {
         let mut out = String::new();
-        self.write(&mut out);
+        self.write(&mut out, None, false);
         out
     }
 
-    fn write(&self, out: &mut String) {
+    /// As `json.dumps(o, indent=2)` writes it: two-space indent, characters above U+007F escaped.
+    pub fn pretty(&self) -> String {
+        let mut out = String::new();
+        self.write(&mut out, Some(0), true);
+        out
+    }
+
+    /// Compact at depth None; else indented, this value at depth d.
+    fn write(&self, out: &mut String, depth: Option<usize>, ascii: bool) {
         match self {
             J::Null => out.push_str("null"),
             J::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
@@ -91,34 +99,48 @@ impl J {
             } else {
                 "-Infinity"
             }),
-            J::Str(x) => quote(x, out),
-            J::Arr(a) => {
-                out.push('[');
-                for (i, v) in a.iter().enumerate() {
-                    if i > 0 {
-                        out.push(',');
-                    }
-                    v.write(out);
-                }
-                out.push(']');
-            }
-            J::Obj(o) => {
-                out.push('{');
-                for (i, (k, v)) in o.iter().enumerate() {
-                    if i > 0 {
-                        out.push(',');
-                    }
-                    quote(k, out);
-                    out.push(':');
-                    v.write(out);
-                }
-                out.push('}');
-            }
+            J::Str(x) => quote(x, ascii, out),
+            J::Arr(a) => items(out, depth, ['[', ']'], a.len(), |k, out, d| {
+                a[k].write(out, d, ascii)
+            }),
+            J::Obj(o) => items(out, depth, ['{', '}'], o.len(), |k, out, d| {
+                quote(&o[k].0, ascii, out);
+                out.push_str(if d.is_some() { ": " } else { ":" });
+                o[k].1.write(out, d, ascii);
+            }),
         }
     }
 }
 
-fn quote(x: &str, out: &mut String) {
+/// n items between the brackets, each written by item at the inner depth.
+fn items(
+    out: &mut String,
+    depth: Option<usize>,
+    [open, close]: [char; 2],
+    n: usize,
+    mut item: impl FnMut(usize, &mut String, Option<usize>),
+) {
+    out.push(open);
+    let inner = depth.map(|d| d + 1);
+    for k in 0..n {
+        if k > 0 {
+            out.push(',');
+        }
+        if let Some(d) = inner {
+            out.push('\n');
+            out.push_str(&"  ".repeat(d));
+        }
+        item(k, out, inner);
+    }
+    if let (Some(d), true) = (depth, n > 0) {
+        out.push('\n');
+        out.push_str(&"  ".repeat(d));
+    }
+    out.push(close);
+}
+
+/// x as a JSON string; with ascii, characters above U+007F as UTF-16 escapes.
+fn quote(x: &str, ascii: bool, out: &mut String) {
     out.push('"');
     for c in x.chars() {
         match c {
@@ -129,7 +151,11 @@ fn quote(x: &str, out: &mut String) {
             '\t' => out.push_str("\\t"),
             '\u{8}' => out.push_str("\\b"),
             '\u{c}' => out.push_str("\\f"),
-            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c if (c as u32) < 0x20 || (ascii && (c as u32) > 0x7f) => {
+                for u in c.encode_utf16(&mut [0u16; 2]) {
+                    out.push_str(&format!("\\u{u:04x}"));
+                }
+            }
             c => out.push(c),
         }
     }
@@ -156,5 +182,11 @@ mod tests {
             ("é\"".into(), s("x\ny")),
         ]);
         assert_eq!(v.dump(), r#"{"a":[1.0,0.12,2,null,3],"é\"":"x\ny"}"#);
+        let p = "{\n  \"a\": [\n    1.0,\n    0.12,\n    2,\n    null,\n    3\n  ],\n  \"\\u00e9\\\"\": \"x\\ny\"\n}";
+        assert_eq!(v.pretty(), p);
+        assert_eq!(
+            J::Obj(vec![("e".into(), J::Arr(vec![]))]).pretty(),
+            "{\n  \"e\": []\n}"
+        );
     }
 }
